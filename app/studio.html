@@ -1,0 +1,1006 @@
+<!doctype html><html lang="zh"><meta charset=utf-8>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' data:;script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none'">
+<title>Yuzuha</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#253933;font:14px/1.6 "Microsoft YaHei UI",sans-serif}header{background:#173e36;color:white;position:sticky;top:0;z-index:4}main,header>div{width:min(1250px,96%);margin:auto}header>div,.row{display:flex;align-items:center;gap:10px}header>div{height:72px}header strong{font-size:20px;letter-spacing:2px}header img{width:40px}.grow{flex:1}button,select,input,textarea{font:inherit;border:1px solid #dce3df;border-radius:9px;padding:9px 12px;color:inherit;background:white;min-width:0}button{cursor:pointer;font-weight:600;white-space:nowrap}button:hover{filter:brightness(.94)}header button,header select{background:#2d514a;border-color:#46675f;max-width:255px}input,textarea,select{width:100%;display:block;margin-top:4px}input:focus,textarea:focus,select:focus{outline:2px solid #91bdac}textarea{resize:vertical}.primary{background:#156553;border-color:#156553;color:white}.gold{background:#f9d49a;color:#493824;border-color:#f9d49a}section,dialog{background:white;border:1px solid #e5e7df;border-radius:17px;padding:21px 24px;margin-bottom:16px}dialog{margin:auto;width:min(530px,90%);color:inherit}dialog::backdrop{background:#0c262066}h2{font-size:17px;margin:0 0 12px}small,label,summary{color:#64746e;font-size:13px}label{display:block;margin:8px 0}summary{cursor:pointer;padding:10px 0}.columns{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}.fields>*{min-width:0}#strip{display:flex;gap:10px;overflow-x:auto;margin:16px 0 5px;padding-bottom:5px}.tile{flex:1 0 102px;position:relative;aspect-ratio:1;border-radius:12px;background:#f6f8f5;border:1px dashed #d4ded7;display:grid;place-items:center;color:#97a69d}.tile img{position:absolute;width:100%;height:100%;object-fit:contain;border-radius:10px;cursor:grab}.tile:first-child{border:2px solid #22816a}.tile b{position:absolute;bottom:4px;left:4px;background:#156553;color:white;font-size:11px;padding:2px 8px;border-radius:6px}.tile button{position:absolute;top:3px;right:3px;padding:0 6px}.tile.over{background:#ffe4b8}#status{padding:13px 4px;white-space:pre-wrap;color:#34665b}#quote{margin:10px 0;padding:13px 16px;background:#edf6f2;border-radius:12px;color:#125646;white-space:pre-line;font-weight:bold}.row input,.row select{margin:0}dialog h2{margin-top:8px}#loading{position:fixed;inset:0;background:#12362b70;z-index:10;color:white;place-items:center;font-size:20px}#loading:not([hidden]){display:grid}#zoom img{width:100%;max-height:72vh;object-fit:contain}#zoom{width:75vw}main{padding-bottom:20px}@media(max-width:920px){.columns{display:block}header strong{display:none}.row{flex-wrap:wrap}}
+#scroll{max-height:480px;overflow:auto;margin-top:14px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;white-space:nowrap}th,td{padding:7px;text-align:left;border-bottom:1px solid #edf1ee}th{background:#e6f1ec;position:sticky;top:0;color:#235447}td input{min-width:90px;margin:0;padding:7px}td:nth-child(3) input{min-width:135px}tr:hover td{background:#f7faf8}#bulk{padding:12px;background:#f4f7f4;border-radius:10px;margin:10px 0;flex-wrap:wrap}#bulk input{width:140px}.missing{border:1px solid #c34136!important;background:#fff3f1}#properties label[hidden],#optionalProps label[hidden]{display:none}#summary{color:#156553}#properties select,#optionalProps select{max-width:100%}
+#mediaPanel[hidden]{display:none}.thumbs{display:flex;gap:9px;overflow:auto;padding:6px 0 10px}.thumbs button{padding:4px;color:#24574d;min-width:76px;white-space:normal}.thumbs img{width:74px;height:74px;display:block;object-fit:contain;margin:auto;border-radius:6px}.thumbs button:hover{border-color:#16826c}#pickList{flex-wrap:wrap;max-height:55vh}#picker{width:min(780px,94%)}#mediaPanel{border-top:1px solid #e3ece8;margin-top:12px;padding-top:12px}#mediaPanel h3{font-size:14px;margin:5px 0}#mediaPanel .thumbs:empty{display:none}
+[hidden]{display:none!important}</style>
+<header><div><img src="flower.png"><strong>Yuzuha</strong><div class=grow></div><select id=shop><option value="">选择授权店铺</option></select><button id=connect>刷新店铺</button><button id=retryShop hidden>重新加载</button><button id=settings>接口设置</button><button id=restore>打开草稿</button><button class=gold id=save>存为草稿</button></div></header>
+<main>
+<div id=status>从爱搜鞋链接或单款照片文件夹开始。导入后自动调用已启用的 AI，按平台用量计费。</div>
+<section>
+<div class=row><input class=grow id=link placeholder="粘贴爱搜鞋商品详情链接"><button id=fetch>导入链接</button><button id=openPacks>图包文件夹</button><button id=browse>选择文件夹</button><button class=primary id=ai>✦ AI 筛图并填写</button></div>
+<small>导入后自动筛图、生成文案和填写属性，可能产生多次 AI 费用。材质为 AI 建议，请按厂家资料复核。</small><div id=packInfo></div><input id=folder type=file webkitdirectory multiple style="display:none">
+<details id=batchBox style="margin:12px 0;background:#f3f8f5;padding:10px 16px;border-radius:12px">
+<summary style="font-weight:bold;color:#12634e">批量上品 · 幸福街多链接</summary>
+<textarea id=batchLinks rows=4 placeholder="每行一个商品详情链接，按商品编号去重"></textarea>
+<small>按当前店铺、仓库、毛利和物流参数逐款处理。每款使用默认包装和库存。会调用 AI 并替换同店同款的本机批量草稿，请先保存当前单品。</small>
+<div class=row style="flex-wrap:wrap;height:auto;margin-top:10px"><select id=batchMode style="width:240px"><option value=local>仅生成本机批量草稿</option><option value=store>检查通过直接创建店铺草稿</option></select>
+<button class=primary id=batchStart>开始批量处理</button><button id=batchHistory>查看本机批量草稿</button></div>
+<small id=batchReport></small><div id=batchRows style="max-height:260px;overflow:auto"></div></details>
+<div id=strip></div><button id=addMore hidden>补充图片</button><input type=file accept="image/jpeg,image/png" id=morePics multiple style="display:none">
+<small id=note></small>
+<div id=mediaPanel hidden>
+<div class=row><h3 id=detailCount class=grow>详情图</h3><small>点击图片替换，同色各尺码共用一张图</small><button id=rematch>AI 重新配图</button></div>
+<div id=detailStrip class=thumbs></div>
+<h3 id=colorCount>SKU 颜色图</h3><div class=thumbs id=colorStrip></div><small id=mediaMessage></small></div>
+<dialog id=picker><div class=row><strong id=pickTitle class=grow></strong><button id=localPic>从电脑选择</button><button id=closePicker>关闭</button></div><div id=pickList class=thumbs></div><input id=localFile type=file hidden accept="image/jpeg,image/png"></dialog>
+</section>
+<div class=columns><div>
+<section><h2>商品资料</h2>
+<div class=fields><label>货号<input id=model></label><label>商品编号<input id=pid></label><label>品牌 ID<input id=brand value="无品牌" list=brands><datalist id=brands><option value="无品牌"></datalist></label></div>
+<div class=row><label class=grow for=title>商品标题　<small id=titleCount></small></label><button id=expandTitle>AI 优化标题</button></div><textarea rows=3 id=title></textarea><label>商品描述<textarea rows=4 id=desc></textarea></label>
+<label>上架类目 · 仅显示本店可售类目，末尾为官方 ID<input id=category list=categories placeholder="连接店铺后可搜索或由 AI 选择"><datalist id=categories></datalist></label>
+<div class=row><button id=load>读取类目字段</button><button id=fill>AI 补全属性</button><small id=rule></small></div>
+<div id=properties class=fields></div><details id=extra hidden><summary>选填属性</summary><div id=optionalProps class=fields></div></details>
+</section>
+</div>
+<div>
+<section><div class=row><h2 class=grow>零售价试算</h2><select id=currency style="width:155px"><option value=USD>USD · 美元</option><option value=MXN selected>MXN · 墨西哥比索</option></select></div>
+<div class=fields><label>采购价 ¥<input id=price type=number></label><label>包装重量 g<input id=grams type=number value=400></label><label>目标毛利 %<input id=margin type=number value=15></label></div>
+<div id=quote>输入采购价和重量，自动计算建议售价</div>
+<label>目标零售价（留空采用建议价）<input type=number id=override></label>
+<label id=mxLine>墨西哥本地段履约费 · MXN / 包裹<input id=mxLocal type=number min=0 step=".01" placeholder="按收货地填写，留空不计入"></label>
+<details><summary>运费、汇率与佣金</summary><small id=mxHint>中墨直邮按调整后价表计费。沿用实重与体积重（长宽高乘积 ÷ 8000 千克）取大。超过 15 千克部分按 195 MXN/kg 计算。请核对包装实测值和本地段费用。</small><div class=fields id=params></div></details>
+</section>
+<section><h2>包装与提交</h2><div class=fields><label>长 cm<input id=L value=16></label><label>宽 cm<input id=W value=10></label><label>高 cm<input id=H value=30></label></div>
+<label>提交方式<select id=mode><option value=AS_DRAFT>创建 TikTok 店铺草稿（检查通过即提交）</option><option value=LISTING>正式上架</option></select></label>
+<p><small>请核对主图、当地语言、规格、库存和包装实测值。SKU 单独改价优先。提交后自动核对店铺零售价。</small></p>
+<button class=primary id=submit style="width:100%">检查并提交到店铺</button></section>
+</div></div><section id=skuPanel>
+<div class=row><h2 class=grow>规格与库存</h2><small id=summary></small></div>
+<div class=fields><label>原色（逗号分隔）<input id=colors></label><label>原码（如 23,24,25-26）<input id=sizes></label><label>发货仓 *<select id=warehouse></select></label></div>
+<div class=fields><label>颜色属性 *<select id=color></select></label><label>尺码属性 *<select id=size></select></label><label><span id=chartLabel>厂家尺码表</span><input id=chart type=file accept="image/jpeg,image/png"></label></div>
+<div class=row><button id=showChart>预览尺码表</button><button id=translate>AI 读取尺码表</button><small><span id=chartStatus>墨西哥码按原码为欧码估算，厂家对照优先，可手改。</span></small></div>
+<details><summary>从库存表导入</summary><label>每行填写商品编号、原色、原码、数量、北京时间<textarea id=feed rows=3 placeholder="2558529,黑色,27,8,2026-12-22 10:30:00"></textarea></label><button id=applyFeed>按库存表更新</button><small>仅匹配有效库存，覆盖手填数量。重复行、过期和未知库存不提交。</small></details>
+<div class=row id=bulk><input type=number id=bulkPrice placeholder="统一零售价" step=".01" min=".01"><button id=setPrice>批量改价</button><button id=resetPrice>跟随试算</button><input type=number id=bulkQty placeholder="已核实库存" min=0 max=100><button id=setQty>批量填库存</button></div>
+<small>每组默认按 50 件提交，未查询厂家库存。批量操作应用于全部规格。手动输入表示已核实可售数量，15 分钟有效，每组最多 100 件。留空或填 0 跳过。</small>
+<div id=scroll><table><thead><tr><th>商家编码 · 英文</th><th>原色</th><th id=colHead>当地颜色</th><th>原码</th><th id=sizeHead>当地尺码</th><th id=priceHead>售价</th><th>可售库存</th><th>核验</th></tr></thead><tbody id=skuRows></tbody></table></div>
+<datalist id=colorList></datalist><datalist id=sizeList></datalist>
+</section>
+<div class=row style="justify-content:flex-end"><button class=primary id=bottom>检查并提交到店铺</button></div></main>
+<dialog id=config><div class=row><h2 class=grow>接口设置</h2><button id=close>关闭</button></div>
+<small>密钥使用 Windows 本机加密，留空保留原值。</small>
+<h2>幸福街</h2><button id=supplierLogin>登录幸福街</button> <small>登录状态保存在本机，失效时会打开登录窗口。</small><h2>AI · 图片与文案</h2>
+<label>服务平台<select id=provider><option>DeepSeek</option><option>OpenAI</option></select></label>
+<small id=aiInfo></small><label>API Key<input type=password autocomplete=off id=oa></label>
+<label id=legacy hidden><input id=useLegacy type=checkbox style="width:auto;display:inline"> 确认旧版密钥属于所选平台</label>
+<div class=row><button id=testAI>测试连接</button><button class=primary id=saveAI>保存并启用</button></div>
+<p id=aiResult role=status></p>
+<h2>1 · 保存 TikTok 应用密钥</h2>
+<label>App Key<input id=ak type=password autocomplete=off></label><label>App Secret<input id=sk type=password autocomplete=off></label>
+<button id=saveTK>保存应用密钥</button>
+<h2>2 · 绑定店铺</h2>
+<small>完成商家授权后，复制浏览器地址栏中带 code 的完整网址。只使用自己刚完成授权的链接。</small>
+<label>授权回调链接<input id=callback type=password autocomplete=off placeholder="粘贴完整 HTTPS 链接"></label>
+<button class=primary id=bind>兑换令牌并绑定店铺</button>
+<p id=message role=status style="color:#156553"></p>
+<details><summary>已有 Access Token？手动填写（可选）</summary><input id=tk type=password autocomplete=off placeholder="Access Token"><button id=manual>保存手动令牌</button></details></dialog>
+<dialog id=zoom><img id=big><button onclick="this.parentElement.close()">关闭预览</button></dialog>
+<div hidden id=loading><div style="text-align:center"><span id=busyText>正在处理…</span><button style="display:block;margin:12px auto;color:#154339" hidden id=batchStop>停止批量处理</button></div></div>
+<script>
+const $=id=>document.getElementById(id),v=id=>$(id).value.trim(),set=(id,t)=>$(id).textContent=t
+let queue=[],pics=[],pool=[],cats={},shops=[],schema='',props=[],sourceLink='',timer
+chrome.webview.addEventListener('message',e=>{if(typeof e.data==='string'&&e.data.startsWith('pack:')){if(packResolve)packResolve(e.data.slice(5));packResolve=null;return}const [ok,no]=queue.shift();e.data.error?no(Error(e.data.error)):ok(e.data.data)})
+function api(op,d={}){return new Promise((ok,no)=>{queue.push([ok,no]);chrome.webview.postMessage({op,...d})})}
+function need(b,m){if(!b)throw Error(m)}
+function task(id,fn){$(id).onclick=async()=>{try{$('loading').hidden=false;await fn()}catch(e){if($('config').open)set('message',e.message);else{set('status',e.message);alert(e.message)}}finally{$('loading').hidden=true}}}
+function opts(id,values,empty='请选择'){let el=$(id);el.replaceChildren(new Option(empty,''));for(let [k,n] of Object.entries(values))el.add(new Option(n,k))}
+function render(){
+ $('strip').replaceChildren()
+ for(let i=0;i<9;i++){
+  let slot=document.createElement('div');slot.className='tile';slot.textContent=i+1
+  if(pics[i]){
+   let im=new Image();im.onload=()=>{im.title=im.naturalWidth+' × '+im.naturalHeight+(im.naturalWidth===im.naturalHeight?' · 1:1':' · 非方图')};im.src=pics[i];im.draggable=true
+   im.ondragstart=e=>e.dataTransfer.setData('text/plain',String(i))
+   im.onclick=()=>{$('big').src=im.src;$('zoom').showModal()}
+   slot.ondragover=e=>{e.preventDefault();slot.classList.add('over')}
+   slot.ondragleave=()=>slot.classList.remove('over')
+   slot.ondrop=e=>{e.preventDefault();let j=e.dataTransfer.getData('text/plain');if(/^[0-8]$/.test(j)&&pics[j]){pics.splice(i,0,pics.splice(+j,1)[0]);render()}}
+   let del=document.createElement('button');del.textContent='×';del.onclick=()=>{pool=pool.filter(p=>p!==pics[i]);pics.splice(i,1);render()}
+   slot.append(im,del)
+  }
+  if(!i){let b=document.createElement('b');b.textContent='主图';slot.append(b)}
+  $('strip').append(slot)
+ }
+ $('addMore').hidden=!pool.length||pics.length>=9
+ set('note',pics.length+' / 9 张　·　候选 '+pool.length+' 张　·　拖动调整顺序，第一张为主图，单击查看原图')
+}
+const rates=['rate','fixed','fx','fee','ret','aff','ad','shipping']
+rates.forEach((k,i)=>{let l=document.createElement('label');l.textContent=['物流 ¥/kg','操作费 ¥','汇率','平台费 %','退货率 %','达人 %','广告费','买家运费'][i];let t=document.createElement('input');t.type='number';t.id=k;l.append(t);$('params').append(l)})
+function showTariff(){
+ const mx=v('currency')==='MXN'
+ $('mxLine').hidden=$('mxHint').hidden=!mx
+ for(const k of ['rate','fixed'])$(k).parentElement.hidden=mx
+ $('fx').parentElement.firstChild.nodeValue=mx?'比索 / 人民币':'人民币 / 美元'
+ $('fx').title=mx?'比索 / 人民币':'人民币 / 美元'
+}
+function defaults(){showTariff();grid();let us=v('currency')==='USD';rates.forEach((k,i)=>$(k).value=(us?[108,18,6.7,11,10,0,0,0]:[0,0,2.98,11,0,0,0,0])[i]);$('override').value='';$('fx').parentElement.firstChild.nodeValue=us?'人民币 / 美元':'比索 / 人民币';$('fx').title=us?'人民币 / 美元':'比索 / 人民币';calc()}
+const keys=['currency','mxLocal','price','grams','margin','override',...rates,'model','pid','title','desc','colors','sizes','brand','L','W','H','category']
+function form(){return Object.fromEntries(keys.map(k=>[k,v(k)]))}
+function product(){return {...form(),english,pics,link:sourceLink,sizes:v('sizes').split(/[,，、\s]+/).filter(Boolean)}}
+async function calc(){
+ let x=form();try{let r=await api('price',{x});if(['price','currency','override','grams','margin','L','W','H','mxLocal',...rates].some(k=>v(k)!==x[k]))return;basePrice=r.amount;updatePrices();$('quote').style.color=+r.profit<0?'#b6372a':'';set('quote',(+r.profit<0?'注意 · 预计亏损\n':'')+'目标零售价 '+x.currency+' '+r.amount+'　·　建议零售价 '+r.suggested+'\n试算毛利 '+r.profit+'　 /　'+r.margin+'%\n'+(x.currency==='MXN'?'国内配送 ¥'+r.domesticCny+'（MX$'+r.domestic+'）\n跨境段 MX$'+r.cross+' · '+(x.mxLocal?'本地段 MX$'+r.local:'未计本地段，请填写')+'\n物流合计 MX$':'预估物流 ¥')+r.freight+' · 计费重 '+r.billable+' g')}catch(e){basePrice='';updatePrices();set('quote',e.message)}
+}
+for(let k of ['price','grams','margin','override','L','W','H','mxLocal',...rates])$(k).oninput=()=>{clearTimeout(timer);timer=setTimeout(calc,250)}
+function clearAttrs(){for(let k of ['L','W','H','chart','color','size','category'])mark($(k),false);attributesList=[];refreshLists();dimRequired=chartRequired=false;$('optionalProps').replaceChildren();$('extra').hidden=true;set('chartLabel','厂家尺码表');schema='';props=[];$('properties').replaceChildren();opts('color',{});opts('size',{});set('rule','');$('chart').value=''}
+function clearStore(){loadedShop='';$('retryShop').hidden=true;cats={};$('categories').replaceChildren();$('category').value='';opts('warehouse',{});clearAttrs();$('mode').selectedIndex=0;$('brand').value='无品牌'}
+function auth(){return {shop:v('shop'),currency:v('currency')}}
+$('currency').onchange=()=>{$('shop').value='';clearStore();defaults();set('status','币种已切换，请重新选店并核对文案语言。')}
+$('category').oninput=()=>{clearAttrs();let cat=v('category').split(' · ').at(-1);if(Object.hasOwn(cats,cat))$('load').click()}
+let aiState={active:'',saved:[],models:{}}
+function displayProvider(){
+ let name=v('provider'),saved=aiState.saved.includes(name)
+ $('oa').value='';$('oa').placeholder=saved?'已加密保存，留空使用原密钥':'填写 '+name+' API Key'
+ $('legacy').style.display=aiState.legacy&&!saved?'block':'none';$('useLegacy').checked=false
+ set('aiInfo','当前启用 '+(aiState.active||'未设置')+'　·　所选模型 '+(aiState.models[name]||''))
+ set('aiResult','')
+}
+async function syncAI(){
+ aiState=await api('aiStatus')
+ $('provider').value=aiState.active||'DeepSeek';displayProvider()
+}
+$('provider').onchange=displayProvider
+$('oa').oninput=()=>set('aiResult','')
+for(let id of ['testAI','saveAI'])$(id).onclick=async()=>{
+ if(saving)return
+ saving=true
+ const controls=['testAI','saveAI','provider','oa','useLegacy']
+ controls.forEach(k=>$(k).disabled=true)
+ const save=id==='saveAI'
+ try{
+  set('aiResult',save?'保存中…':'正在验证模型列表，不会生成内容…')
+  let r=await api(save?'aiSave':'aiTest',{provider:v('provider'),key:v('oa'),useLegacy:$('useLegacy').checked})
+  if(save){aiState=r;displayProvider()}
+  $('aiResult').style.color='#156553'
+  set('aiResult',save?'已启用 '+r.active+'，密钥已加密保存。':r)
+ }catch(e){$('aiResult').style.color='#b6372a';set('aiResult',e.message)}
+ finally{saving=false;controls.forEach(k=>$(k).disabled=false)}
+}
+async function currentAI(){
+ let r=await api('aiStatus');need(r.active,'请先在接口设置中保存 AI 平台和密钥');return r.active
+}
+let saving=false
+$('settings').onclick=async()=>{
+ $('config').showModal();set('message','读取授权状态…')
+ try{await syncAI();set('message',await api('authStatus'))}catch(e){set('message',e.message)}
+}
+$('close').onclick=()=>$('config').close()
+$('config').onclose=()=>{for(let k of ['ak','sk','tk','oa','callback'])$(k).value=''}
+for(let id of ['saveTK','manual','bind'])task(id,async()=>{
+ if(saving)return
+ saving=true
+ try{
+  let result
+  if(id==='bind'){
+   need(!v('ak')&&!v('sk'),'请先点「保存应用密钥」')
+   need(v('callback'),'请粘贴新的授权回调链接')
+   set('message','正在向 TikTok 兑换令牌…')
+   result=await api('authorizeLink',{link:v('callback')})
+  }else{
+   if(id==='manual')need(v('tk'),'请填写 Access Token')
+   const fields=id==='manual'?['tk']:['ak','sk']
+   result=await api('settings',{service:'TikTok',secrets:Object.fromEntries(fields.map(k=>[k,v(k)]))})
+   fields.forEach(k=>$(k).value='')
+  }
+  clearStore();opts('shop',{});shops=[];restorePending=true;await refreshShops(true)
+  set('message',result)
+ }finally{if(id==='bind')$('callback').value='';saving=false}
+})
+let shopRequest=0,restorePending=true,loadFailed=false,loadedShop=''
+function updateStoreMarks(){
+ for(const k of ['shop','warehouse','category'])if(v(k))mark($(k),false)
+}
+function lockMarket(b){
+ for(const k of ['shop','currency','connect','fetch','batchStart','batchHistory','browse','restore','ai','submit','bottom'])$(k).disabled=b
+}
+async function refreshShops(startup=false){
+ const request=++shopRequest
+ lockMarket(true)
+ if(!shops.length)opts('shop',{},'正在加载店铺…')
+ try{
+  const rows=await api(startup?'startupShops':'shops')
+  if(request!==shopRequest)return
+  loadFailed=false
+  const selected=v('shop')
+  shops=rows||[]
+  opts('shop',Object.fromEntries(shops.map(s=>[s.id,s.region+' · '+s.name])),shops.length?'选择授权店铺（'+shops.length+'）':'暂无可选店铺')
+  if(selected&&shops.some(s=>s.id===selected))$('shop').value=selected
+  else if(selected)clearStore()
+  set('status',rows===null?'请在接口设置中绑定 TikTok 店铺。':shops.length?'已读取 '+shops.length+' 家授权店铺。'+(v('shop')?'':'请选择上架目标。'):'授权下没有美国或墨西哥店铺，请核对授权账号。')
+  updateStoreMarks()
+  if(v('shop'))await loadStore()
+  if(restorePending&&shops.length&&!selected){
+   const remembered=await api('lastShop')
+   if(request!==shopRequest)return
+   restorePending=false
+   const target=!remembered&&shops.length===1?shops[0].id:remembered
+   if(target&&shops.some(s=>s.id===target)){
+    $('shop').value=target
+    await loadStore()
+   }else if(target)set('status','上次选择的店铺不在当前授权列表中，请重新选择。')
+  }
+ }catch(e){
+  if(request!==shopRequest)return
+  loadFailed=true
+  if(!shops.length)opts('shop',{},'加载失败，请刷新')
+  set('status',e.message+'。请点击「刷新店铺」重试。')
+ }finally{if(request===shopRequest)lockMarket(false)}
+}
+$('connect').onclick=()=>refreshShops()
+$('retryShop').onclick=()=>$('shop').onchange()
+$('shop').onchange=async()=>{
+ lockMarket(true);$('loading').hidden=false
+ try{await loadStore()}finally{lockMarket(false);$('loading').hidden=true}
+}
+async function loadStore(){
+ const s=shops.find(a=>a.id===v('shop')),same=!!s&&loadedShop===s.id
+ const oldWarehouse=v('warehouse'),oldCat=v('category').split(' · ').at(-1),oldMarket=v('currency')
+ if(!same)clearStore()
+ updateStoreMarks()
+ if(!s){try{await api('lastShop',{id:''})}catch(e){set('status','未能清除默认店铺')}return}
+ if(!same&&rowList.length){for(const e of Object.values(edits)){Object.assign(e,{qty:'50',preset:true,source:false,time:null,feed:null,cap:null})}draw()}
+ const currency=s.region==='US'?'USD':'MXN'
+ if(v('currency')!==currency){$('currency').value=currency;defaults()}
+ try{
+  let warning=''
+  try{await api('lastShop',{id:s.id})}catch(e){warning='未能保存默认店铺。'}
+  let r=await api('catalog',auth())
+  if(v('shop')!==s.id||currency!==v('currency'))return
+  loadedShop=s.id
+  cats=r.cats
+  if(same&&oldCat&&!cats[oldCat]){clearAttrs();$('category').value=''}
+  $('categories').replaceChildren()
+  for(let [k,n] of Object.entries(cats))$('categories').append(new Option(n,n+' · '+k))
+  opts('warehouse',r.wh)
+  const preferred=Object.keys(r.wh).filter(k=>r.wh[k].includes('见龙亭'))
+  if(same&&Object.hasOwn(r.wh,oldWarehouse))$('warehouse').value=oldWarehouse
+  else if(preferred.length===1)$('warehouse').value=preferred[0]
+  else if(Object.keys(r.wh).length===1)$('warehouse').selectedIndex=1
+  updateStoreMarks()
+  $('retryShop').hidden=!r.warnings.length
+  set('status',[warning+'当前店铺 '+s.name+' · '+currency+' · '+Object.keys(cats).length+' 个类目 · '+Object.keys(r.wh).length+' 个仓库',...r.warnings].join('\n'))
+ }catch(e){$('retryShop').hidden=false;set('status','店铺加载失败，请点击重新加载。'+e.message);return}
+ if(!Object.keys(cats).length||!v('title')||!pics.length)return
+ if(same&&schema===oldCat&&cats[oldCat])return
+ try{
+  const id=oldMarket===currency&&cats[oldCat]?oldCat:await api('matchCategory',{title:v('title'),cats})
+  if(id&&cats[id]){
+   $('category').value=cats[id]+' · '+id
+   await attributes(true)
+  }else set('rule','未匹配到正式类目，请搜索并选择。')
+ }catch(e){set('rule','类目或属性补全失败：'+e.message)}
+}
+function category(){let k=v('category').split(' · ').at(-1);need(Object.hasOwn(cats,k)&&[k,cats[k]+' · '+k].includes(v('category')),'请从店铺的末级类目中选择');return k}
+async function attributes(auto){
+ let cat=category()
+ let evidence=[]
+ if(auto){
+  const refs=[...new Set([...packEvidence,...specPics,...pics.slice(0,3),...pool.slice(0,2)])].slice(0,10)
+  for(const p of refs)evidence.push(await preview(p))
+ }
+ let r=await api('attributes',{...auth(),cat,photo:auto?evidence:null,facts:supplierFacts,listing:{title:v('title'),description:v('desc'),category:v('category'),model:v('model'),colors:v('colors'),sizes:v('sizes')}})
+ const prior=schema===cat?Object.fromEntries(props.map(([k,t])=>[k,t])):{}
+ clearAttrs();schema=cat
+ attributesList=r.attrs;dimRequired=r.dimensions;chartRequired=r.required;chartSupported=r.chartSupported!==false
+ set('chartLabel',chartRequired?'尺码表图片 *':chartSupported?'厂家尺码表':'厂家尺码表（仅供识别）')
+ const sales=r.attrs.filter(a=>!a.type||a.type==='SALES_PROPERTY')
+ let names=Object.fromEntries(sales.map(a=>[a.id,a.name+({Talla:'（尺码）',Especificaciones:'（规格，可填颜色）',Color:'（颜色）'}[a.name]||'')]))
+ const guess=k=>sales.find(a=>(k==='color'?/^(color|colour|颜色|顏色)$/i:/^(talla|size|shoe size|尺码|鞋码)$/i).test(a.name))?.id
+ for(let k of ['color','size']){opts(k,names);$(k).value=guess(k)||(k==='color'?sales.find(a=>a.is_customizable&&/^(Especificaciones|Specifications)$/i.test(a.name))?.id:'')||r.values[k]||''}
+ for(let a of r.attrs){
+  if(a.type==='SALES_PROPERTY')continue
+  let l=document.createElement('label');const sole=/material de la suela|sole material/i.test(a.name);l.textContent=a.name+(sole?'（鞋底材质）':/tipo de garant[ií]a|warranty type/i.test(a.name)?'（保修类型）':'')+(a.is_required?' *':'')
+  let t=document.createElement(a.values?.length?'select':'input')
+  if(a.values?.length){t.add(new Option(sole&&auto?'暂无有效推荐，请手选':'请选择',''));for(let o of a.values)t.add(new Option(o.name,o.id))}
+  const previous=prior[a.id]
+  const key=String(a.id),next=r.values.props?.[key]
+  const keep=previous?.value&&(!previous.dataset.inferred||!next||(previous.dataset.origin==='AI 推测'&&r.local?.includes(key)))
+  t.value=keep?previous.value:next||''
+  if(!t.value&&next)t.value=next
+  l.append(t);t.required=!!a.is_required;mark(t,t.required&&!t.value)
+  const badge=document.createElement('small')
+  const origin=keep&&previous.value===t.value?previous.dataset.origin:r.local?.includes(key)?'本地建议':r.inferred?.includes(key)?'AI 推测':''
+  if(t.value&&origin){
+   badge.textContent=origin+' · 请核对';badge.style.color='#995c12'
+   t.dataset.origin=origin;t.dataset.inferred=a.name;l.append(badge)
+  }
+  t.oninput=()=>{delete t.dataset.inferred;delete t.dataset.origin;badge.remove();mark(t,t.required&&!t.value)}
+  if(!a.is_required)$('extra').hidden=false
+  $(a.is_required?'properties':'optionalProps').append(l);props.push([String(a.id),t])
+ }
+ function hide(){refreshLists();countRows();for(let [k,t] of props)t.parentElement.hidden=[v('size'),v('color')].includes(k)}
+ $('size').onchange=$('color').onchange=hide;hide()
+ set('rule',r.warning||('请核对必填项 *'+(dimRequired?' · 需包装尺寸':'')+(chartRequired?' · 需尺码表':'')));highlight()
+}
+task('load',async()=>{await attributes(!!pics.length&&(await api('aiStatus')).active)})
+task('fill',async()=>{need(pics.length,'请先导入照片');await attributes(true)})
+async function read(f){
+ need(f.size<=1e7,'单张图片不能超过 10 MB')
+ return new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error('读取失败'));r.readAsDataURL(f)})
+}
+const squarePics=new Set()
+function squares(images){return images.flatMap((p,i)=>squarePics.has(p)?[i]:[])}
+async function preview(p){
+ let im=new Image();im.src=p;await im.decode()
+ if(im.naturalWidth===im.naturalHeight)squarePics.add(p)
+ let c=document.createElement('canvas'),s=Math.min(1,1024/Math.max(im.width,im.height))
+ c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s))
+ let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height)
+ return c.toDataURL('image/jpeg',.9)
+}
+let supplierFacts={},packEvidence=[],specPics=[],english={}
+async function extractDetail(p,box){
+ const im=new Image();im.src=p;await im.decode()
+ const [i,l,t,r,b]=box,w=Math.floor((r-l)*im.naturalWidth/1000),h=Math.floor((b-t)*im.naturalHeight/1000)
+ if(Math.min(w,h)<300||Math.max(w,h)>Math.min(w,h)*2.5)return null
+ const c=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(w,h))
+ const edge=Math.min(Math.max(w,h),im.naturalWidth,im.naturalHeight)
+ if(edge<Math.max(w,h)*.9)return null
+ const x=Math.min(im.naturalWidth-edge,Math.max(0,(l+r)*im.naturalWidth/2000-edge/2))
+ const y=Math.min(im.naturalHeight-edge,Math.max(0,(t+b)*im.naturalHeight/2000-edge/2))
+ c.width=c.height=Math.min(edge,1800)
+ c.getContext('2d').drawImage(im,x,y,edge,edge,0,0,c.width,c.height)
+ return c.toDataURL('image/jpeg',.95)
+}
+async function supplement(extras){
+ const refs=pics.length,checks=[]
+ for(let p of [...pics,...extras])checks.push(await preview(p))
+ const ids=await api('supplement',{photos:checks,refs,squares:squares([...pics,...extras])})
+ for(let i of ids)if(pics.length<9&&extras[i-refs]&&!pics.includes(extras[i-refs]))pics.push(extras[i-refs])
+ render()
+}
+$('addMore').onclick=()=>$('morePics').click()
+$('morePics').onchange=async e=>{
+ try{
+  const files=Array.from(e.target.files);if(!files.length)return
+  need(files.length<=24,'单次最多补充 24 张')
+  $('loading').hidden=false
+  const extra=[...new Set(await Promise.all(files.map(read)))].filter(p=>!pics.includes(p))
+  if(extra.length){await supplement(extra);mediaPool=[...new Set([...mediaPool,...pics])];await matchMedia()}
+  set('status','已选择 '+pics.length+' / 9 张。请复核图片。')
+ }catch(err){set('status',err.message)}finally{e.target.value='';$('loading').hidden=true}
+}
+async function completeGallery(photos){
+ if(pics.length>=9)return
+ set('status','正在从原图补选角度图和无字细节…')
+ const boxes=await api('crops',{photos})
+ const extras=[]
+ for(let box of boxes){
+  const p=await extractDetail(pool[box[0]-1],box)
+  if(p&&!extras.includes(p)&&!pics.includes(p))extras.push(p)
+ }
+ if(!extras.length)return
+ await supplement(extras)
+}
+let details=[],colorPics={},mediaPool=[],pickAction
+function titleLength(){
+ const n=Array.from(v('title')).length,limit=v('currency')==='MXN'?300:255
+ set('titleCount',n+' 字符 · 需 155–'+limit)
+ const valid=n>=155&&n<=limit
+ $('titleCount').style.color=valid?'#156553':'#ad4d24'
+ return valid
+}
+$('title').oninput=titleLength
+task('expandTitle',async()=>{
+ need(v('title')||v('desc'),'请先导入商品资料')
+ const t=await api('expandTitle',{title:v('title'),desc:v('desc'),currency:v('currency')})
+ need(Array.from(t).length>=155&&Array.from(t).length<=(v('currency')==='MXN'?300:255),'AI 未生成适合长度的标题，请手动调整')
+ $('title').value=t;titleLength()
+})
+function skuColors(){
+ return [...new Set(rowList.length?rowList.map(row=>row[1]):v('colors').split(/[，,、;；]/).map(c=>c.trim()).filter(Boolean))]
+}
+function thumb(parent,src,label,click){
+ const btn=document.createElement('button')
+ if(src){const im=new Image();im.src=src;btn.append(im)}
+ else if(parent==='colorStrip')btn.classList.add('missing')
+ btn.append(document.createTextNode(label));btn.onclick=click;$(parent).append(btn)
+}
+function choosePic(label,used,done){
+ set('pickTitle',label);$('pickList').replaceChildren()
+ pickAction=pic=>{
+  need(!used.includes(pic),'这张图片已使用，请换一张')
+  done(pic);$('picker').close();showMedia()
+ }
+ for(const p of new Set([...mediaPool,...details,...Object.values(colorPics),...pics])){
+  if(!used.includes(p))thumb('pickList',p,'选择',()=>pickAction(p))
+ }
+ $('picker').showModal()
+}
+$('closePicker').onclick=()=>$('picker').close()
+$('localPic').onclick=()=>$('localFile').click()
+$('localFile').onchange=async e=>{
+ try{if(e.target.files.length)pickAction(await preview(await read(e.target.files[0])))}
+ catch(err){alert(err.message)}finally{e.target.value=''}
+}
+function showMedia(){
+ titleLength()
+ $('mediaPanel').hidden=!pics.length&&!details.length
+ $('detailStrip').replaceChildren();$('colorStrip').replaceChildren()
+ set('detailCount','商品详情图 · '+details.length+' 张（可选）')
+ for(let i=0;i<Math.min(9,details.length+1);i++){
+  thumb('detailStrip',details[i],details[i]?String(i+1):'＋ 补图',()=>choosePic('详情图 '+(i+1),details.filter((_,j)=>j!==i),p=>details[i]=p))
+ }
+ const colors=skuColors()
+ set('colorCount','SKU 颜色图 · '+colors.filter(c=>colorPics[c]).length+' / '+colors.length)
+ for(const c of colors)thumb('colorStrip',colorPics[c],c+(colorPics[c]?'':' · 待选'),()=>choosePic('选择 '+c+' 的图片',colors.filter(k=>k!==c).map(k=>colorPics[k]),p=>colorPics[c]=p))
+}
+async function matchMedia(){
+ const refs=[...new Set([...pics,...mediaPool,...details,...Object.values(colorPics)])].slice(0,36)
+ need(refs.length,'请先导入图片')
+ const photos=[]
+ for(const p of refs)photos.push(await preview(p))
+ const colors=skuColors()
+ const r=await api('media',{photos,colors})
+ const order=[...new Set([...r.details,...refs.map((_,i)=>i)])]
+ const ranked=order.map(i=>refs[i]).filter(Boolean)
+ details=[...ranked.filter(p=>!pics.includes(p)),...ranked.filter(p=>pics.includes(p))].slice(0,9)
+ colorPics=Object.fromEntries(colors.filter(c=>Number.isInteger(r.colors[c])&&refs[r.colors[c]]).map(c=>[c,refs[r.colors[c]]]))
+ set('mediaMessage','请核对颜色图。未识别的颜色可点击补选。')
+ showMedia()
+}
+task('rematch',matchMedia)
+async function generate(){
+ need(pool.length,'请导入照片')
+ if(loadFailed&&!v('shop'))await refreshShops(true)
+ if(v('shop')&&!Object.keys(cats).length)await loadStore()
+ need(!loadFailed||v('shop'),'店铺暂时无法连接，已保留图片，请刷新店铺后点击「AI 筛图并填写」。')
+ need(!v('shop')||Object.keys(cats).length,'店铺类目未加载，已保留图片，请重新加载店铺后再点「AI 筛图并填写」。')
+ set('status','正在用 '+await currentAI()+' 自动筛图和生成商品资料…')
+ let photos=[]
+ for(let p of pool)photos.push(await preview(p))
+ let r
+ try{r=await api('generate',{photos,x:form(),cats,squares:squares(pool)})}
+ catch(e){set('status','AI 处理失败，已保留候选原图，请点击「AI 筛图并填写」重试。');throw e}
+ const sizePhotos=(r.sizePages||[]).map(i=>photos[i]).filter(Boolean)
+ specPics=(r.specPages||[]).map(i=>pool[i])
+ mediaPool=(r.approved||r.ids).map(i=>pool[i]);details=[];colorPics={}
+ const chosen=r.ids.map(i=>pool[i])
+ const fallback=chosen.filter(p=>!squarePics.has(p))
+ pics=chosen.filter(p=>squarePics.has(p));render()
+ let note=r.skippedReviews?'已跳过 '+r.skippedReviews+' 张未获得可靠评分的候选图。':''
+ try{await completeGallery(photos)}catch(e){note='补图未完成：'+e.message+'。'}
+ pics=[...pics,...fallback].slice(0,9);render()
+ if(!pics.length){set('status',note+'没有合格图片，请补充素材。');return}
+ if(!r.ids.length){
+  const clean=await Promise.all(pics.map(preview))
+  r=await api('generate',{photos:clean,x:form(),cats,squares:squares(pics)})
+  if(!r.ids.length){pics=[];render();set('status','请补充清晰的商品图');return}
+  pics=r.ids.map(i=>pics[i]);render()
+ }
+ for(let k of ['title','desc','colors'])$(k).value=r[k]
+ english=r.english||{};clearAttrs();Object.assign(localColors,r.translations||{});await grid();$('category').value=r.cat?cats[r.cat]+' · '+r.cat:r.hint
+ set('status',note+'已选 '+pics.length+' 张，其中 '+squares(pics).length+' 张为 1:1。'+(r.cat?'请复核文案和属性。':v('shop')?'未匹配到合适的可售类目，请核对店铺主营范围，不要选择不符的类目。':'当前为建议类目，请连接店铺后选择正式类目。'))
+ details=[...new Set([...mediaPool.filter(p=>!pics.includes(p)),...pics])].slice(0,9)
+ showMedia()
+ try{await matchMedia()}catch(e){set('mediaMessage','AI 配图未完成，可点击重新配图或手选。'+e.message)}
+ if(sizePhotos.length&&rowList.length){
+  try{await useSizeSheet(sizePhotos)}catch(e){set('chartStatus','厂家表读取失败：'+e.message+'，请核对默认码。')}
+ }
+ if(r.cat)await attributes(true)
+ if(!titleLength())set('status',$('status').textContent+' 标题长度不足或超限，请点「AI 优化标题」或手动修改。')
+}
+task('ai',generate)
+function populate(x){
+ details=x.details||[];colorPics=x.colorPics||{};mediaPool=[...new Set([...details,...Object.values(colorPics)])];set('mediaMessage','')
+ english=x.english||{};supplierFacts=x.facts||{};packEvidence=x.evidence||[];specPics=[];squarePics.clear();resetGrid();lastMarket=x.currency||v("currency");localColors=x.localColors||{};localSizes=x.localSizes||{};edits=x.edits||{}
+ clearAttrs();$('feed').value='';$('mode').selectedIndex=0
+ for(let k of keys)if(k in x||!['currency','margin','mxLocal',...rates].includes(k))$(k).value=x[k]??''
+ set('chartStatus','墨西哥码默认按欧码估算，厂家对照优先，可手改。');set('packInfo','');$('brand').value=x.brand||'无品牌';$('L').value=x.L||16;$('W').value=x.W||10;$('H').value=x.H||30;$('grams').value=x.grams||400;sourceLink=x.link||'';$('link').value=sourceLink
+ showTariff();pool=[...new Set(x.pics)];pics=pool.slice(0,9);render();showMedia();calc();grid()
+ set('status','已载入图片，未经 AI 检查时请自行核对中文、水印和清晰度。')
+}
+let packResolve=null
+function requestDownload(link){
+ return new Promise(resolve=>{packResolve=resolve;chrome.webview.postMessage('packs:'+link)})
+}
+$('supplierLogin').onclick=()=>chrome.webview.postMessage('packs:login')
+$('openPacks').onclick=()=>chrome.webview.postMessage('packs:open')
+task('fetch',()=>importLink(v('link')))
+async function importLink(raw){
+ const link=raw.split(/[?#]/)[0].replace(/\/$/,'').replace(/^http:/,'https:')
+ need(/^https:\/\/[a-zA-Z0-9-]+\.sooxie\.com\/detail\/\d+$/.test(link),'请粘贴幸福街商家商品详情页网址')
+ set('packInfo','正在下载幸福街原包…')
+ const result=await requestDownload(link)
+ const original=/^\d+_幸福街原包_[\d_]+\.(zip|rar|7z)$/.test(result)?result:''
+ set('packInfo',original?'正在读取图包…':'正在核对已保存的图包…')
+ let x=await api('source',{link,original})
+ populate(x)
+ const reason={busy:'请先关闭幸福街登录窗口',cancel:'下载窗口已关闭',interrupted:'下载中断',timeout:'下载超时',network:'连接失败',write:'无法保存文件',unsupported:'下载文件格式不支持'}[result]||'未取得原包'
+ set('packInfo',x.packed?(x.cached?'使用本机已有原包 · 已读取 ':'原包优先 · 已读取 ')+x.packed+' 张 · '+x.pack:(original?'原包无法读取，':reason+'，')+'已使用网页图片 · '+x.pack)
+ await generate()
+}
+$('browse').onclick=()=>$('folder').click()
+$('folder').onchange=async e=>{
+ try{
+  let files=Array.from(e.target.files).filter(f=>['image/jpeg','image/png'].includes(f.type))
+  need(files.length&&files.length<=36,'请选择 1 至 36 张 JPG 或 PNG 的单款文件夹')
+  $('loading').hidden=false
+  let images=[]
+  for(let f of files){let p=await read(f);try{await preview(p);images.push(p)}catch{}}
+  need(images.length,'没有能读取的图片')
+  populate({pics:images,model:files[0].webkitRelativePath.split('/')[0]});await generate()
+ }catch(e){alert(e.message)}finally{e.target.value='';$('loading').hidden=true}
+}
+let batchStopping=false
+function batchInput(text){
+ const links=new Map()
+ for(const line of text.split(/\r?\n/)){
+  if(!line.trim())continue
+  const match=line.trim().match(/^https?:\/\/([a-zA-Z0-9-]+)\.sooxie\.com\/detail\/(\d+)\/?(?:[?#].*)?$/i)
+  need(match,'请检查链接：'+line.slice(0,90))
+  if(!links.has(match[2]))links.set(match[2],'https://'+match[1]+'.sooxie.com/detail/'+match[2])
+ }
+ need(links.size,'请粘贴幸福街商品详情链接，每行一条')
+ return [...links]
+}
+function batchSnapshot(){
+ return {...form(),english,pics,details,colorPics,link:sourceLink,localColors,localSizes,warehouse:v('warehouse'),color:v('color'),size:v('size'),facts:supplierFacts,
+  savedProps:Object.fromEntries(props.map(([k,t])=>[k,{value:t.value,origin:t.dataset.origin||''}]))}
+}
+async function openBatch(pid,shop){
+ need(shop===v('shop'),'请先切回原店铺')
+ const data=await api('batchOpen',{pid,shop})
+ need(data.currency===v('currency'),'草稿币种与当前店铺不符')
+ populate(data)
+ $('warehouse').value=data.warehouse
+ if(cats[v('category').split(' · ').at(-1)]){
+  await attributes(false)
+  for(const key of ['color','size'])if(data[key])$(key).value=data[key]
+  for(const [key,t] of props){
+   const saved=data.savedProps?.[key]
+   if(!saved)continue
+   t.value=saved.value
+   if(t.value&&saved.origin){
+    t.dataset.inferred=t.parentElement.firstChild.textContent;t.dataset.origin=saved.origin
+    const badge=document.createElement('small');badge.textContent=saved.origin+' · 请核对';t.parentElement.append(badge)
+    t.addEventListener('input',()=>badge.remove(),{once:true})
+   }
+  }
+  $('color').onchange();highlight()
+ }else $('category').value=''
+ await grid();await calc()
+ set('status','已打开本机批量草稿 '+pid+'，请核对资料和默认库存。')
+ $('mediaPanel').scrollIntoView({block:'center'})
+}
+function batchRow(pid,shop){
+ const row=document.createElement('div'),msg=document.createElement('span'),btn=document.createElement('button')
+ row.className='row';row.style.cssText='padding:6px 0;border-top:1px solid #dce3df;height:auto'
+ msg.className='grow';msg.style.whiteSpace='pre-wrap';btn.textContent='打开检查';btn.disabled=true
+ btn.onclick=async()=>{
+  $('loading').hidden=false
+  try{await openBatch(pid,shop)}catch(e){set('status',e.message)}finally{$('loading').hidden=true}
+ }
+ row.append(pid,msg,btn);$('batchRows').append(row)
+ return (text,available=false)=>{msg.textContent=text;btn.disabled=!available}
+}
+$('batchStop').onclick=()=>{batchStopping=true;set('busyText','正在停止，等待当前请求完成…')}
+task('batchHistory',async()=>{
+ const shop=v('shop');need(shop,'请先选店')
+ const items=await api('batchList',{shop})
+ $('batchRows').replaceChildren()
+ for(const item of items)batchRow(item.id,shop)(item.updated+' · 本机草稿',true)
+ set('batchReport','本店共 '+items.length+' 份本机批量草稿')
+})
+async function processBatch(items,store,shop,run=importLink,save=batchSnapshot,send=submitItem){
+ let ready=0,sent=0,failed=0
+ const rows=items.map(([pid])=>batchRow(pid,shop))
+ for(let i=0;i<items.length;i++)rows[i]('排队中')
+ for(let i=0;i<items.length;i++){
+  if(batchStopping){for(let j=i;j<items.length;j++)rows[j]('未开始');break}
+  const [pid,link]=items[i]
+  let saved=false
+  set('busyText','批量处理 '+(i+1)+' / '+items.length+' · '+pid)
+  try{
+   need(shop===v('shop'),'店铺已改变')
+   await run(link)
+   need(shop===v('shop')&&pid===v('pid'),'店铺或商品编号已改变')
+   await grid();await calc()
+   const data=save()
+   await api('batchSave',{pid,shop,data});saved=true;ready++
+   const info=data.model+' · '+data.currency+' '+(basePrice||'待试算')+' · '
+   if(store&&!batchStopping){
+    $('mode').value='AS_DRAFT'
+    const result=await send(true)
+    sent++;rows[i](info+result,true)
+   }else rows[i](info+'已存本机，待检查',true)
+  }catch(e){failed++;rows[i]((saved?'已存本机 · ':'')+e.message,saved)}
+ }
+ const report=(batchStopping?'已停止':'处理完成')+' · 本机保存 '+ready+' 款 · 店铺草稿 '+sent+' 款 · 需处理 '+failed+' 款'
+ set('batchReport',report);set('status',report)
+ return {ready,sent,failed}
+}
+task('batchStart',async()=>{
+ const items=batchInput(v('batchLinks')),shop=v('shop')
+ need(shop&&Object.keys(cats).length,'请先加载授权店铺和可售类目')
+ const store=v('batchMode')==='store'
+ if(store)need(v('warehouse'),'请先选择发货仓')
+ await currentAI()
+ batchStopping=false;$('batchRows').replaceChildren();$('batchStop').hidden=false
+ try{await processBatch(items,store,shop)}
+ finally{$('batchStop').hidden=true;set('busyText','正在处理…');$('batchBox').scrollIntoView({block:'center'})}
+})
+task('save',async()=>{need(pics.length,'请选择图片');if(confirm('保存当前商品并替换上次本机草稿？'))set('status',await api('draft',{data:{...form(),english,pics,details,colorPics,link:sourceLink,localColors,localSizes,edits:Object.fromEntries(rowList.map(([k])=>[k,{price:edits[k].price}]))}}))})
+function adaptDraft(x){
+ if(!v('shop')||x.currency===v('currency'))return x
+ const local={...x,currency:v('currency'),override:'',edits:{},localColors:{},localSizes:{},category:''}
+ for(const k of rates)local[k]=v(k)
+ return local
+}
+task('restore',async()=>{
+ let x=await api('restore');need(x,'还没有本机草稿')
+ const draft=adaptDraft(x)
+ populate(draft)
+ if(cats[v('category').split(' · ').at(-1)])await attributes(false)
+ else if(v('shop')&&v('category')){
+  $('category').value=''
+  set('rule','旧草稿类目不在当前店铺可售范围，请选择符合商品的类目或点击「AI 筛图并填写」。')
+ }
+ set('status',draft===x?'已恢复商品，请刷新库存和核对类目属性。':'已保留当前店铺和币种，未沿用异币种售价和规格映射。请点击「AI 筛图并填写」重新生成当地文案和类目。')
+})
+function highlight(){
+ let missing=[]
+ for(let t of [...['shop','title','desc','category','pid','model','colors','sizes','warehouse','color','size','price','grams',...(dimRequired?['L','W','H']:[]),...(chartRequired&&v('currency')!=='MXN'?['chart']:[])].map($),...props.filter(([k,t])=>t.required&&!t.parentElement.hidden).map(([k,t])=>t)]){
+  let bad=!t.value.trim()||(t.id==='category'&&(!schema||!v('category').endsWith(schema)))||(['grams','price','L','W','H'].includes(t.id)&&+t.value<=0)
+  mark(t,bad);if(bad)missing.push(t)
+ }
+ return missing
+}
+document.addEventListener('input',e=>{if(e.target.value)mark(e.target,false)})
+$('bottom').onclick=()=>$('submit').click()
+async function prepareImage(src,label,chart=false){
+ const im=new Image();im.src=src
+ try{await im.decode()}catch{throw Error(label+' 无法读取，请更换图片')}
+ const w=im.naturalWidth,h=im.naturalHeight,min=chart?1024:300,max=chart?20000:4000
+ need(Math.min(w,h)>=min,label+' 为 '+w+'×'+h+'，短边至少需要 '+min+' 像素，请更换图片')
+ if(Math.max(w,h)<=max)return src
+ const scale=max/Math.max(w,h),canvas=document.createElement('canvas')
+ canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
+ need(Math.min(canvas.width,canvas.height)>=min,label+' 比例过长，请更换图片')
+ const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height)
+ return canvas.toDataURL('image/jpeg',.94)
+}
+function approveSubmission(mode,summary){return mode==='AS_DRAFT'||confirm([...summary,'确认正式上架？商品可能立即销售。'].join('\n'))}
+task('submit',()=>submitItem(false))
+async function submitItem(batch){
+ need(titleLength(),'请将标题调整到标注的字符范围，可点击 AI 优化标题')
+ need(pics.length,'请至少选择一张商品主图')
+ let missing=highlight()
+ if(missing.length){missing[0].scrollIntoView({block:'center'});throw Error('请补齐标红的 '+missing.length+' 项资料，类目必须选择店铺的正式选项')}
+ let cat=category();need(schema===cat,'请先读取当前类目字段')
+ let file=$('chart').files[0],x=product()
+ let d={...auth(),cat,x,chart:chartSupported?(file?await read(file):v('currency')==='MXN'?chartImage():''):'',dims:[v('L'),v('W'),v('H')],brand:v('brand'),warehouse:v('warehouse'),mode:v('mode'),feed:v('feed'),size:v('size'),color:v('color'),props:Object.fromEntries(props.map(([k,t])=>[k,t.value])),...skuData()}
+ d.details=[];d.colorPics={}
+ for(const pic of details)d.details.push(await preview(pic))
+ for(const color of new Set(rowList.filter(([k])=>d.limits[k]>0).map(row=>row[1]))){
+  need(colorPics[color],'请为 '+color+' 选择 SKU 颜色图')
+  d.colorPics[color]=await prepareImage(colorPics[color],'SKU 颜色图 '+color)
+ }
+ x.pics=[...x.pics]
+ for(let i=0;i<x.pics.length;i++)x.pics[i]=await prepareImage(x.pics[i],'商品图第 '+(i+1)+' 张')
+ if(d.chart)d.chart=await prepareImage(d.chart,'尺码表',true)
+ const liveQuote=await api('price',{x:form()})
+ if(basePrice!==liveQuote.amount){basePrice=liveQuote.amount;updatePrices();await calc();throw Error('零售价刚刚更新，请核对规格表后再次提交')}
+ let r=await api('check',d)
+ if(batch)need(d.mode==='AS_DRAFT'&&!batchStopping,'批量已停止，未提交')
+ const guesses=props.filter(([k,t])=>t.dataset.inferred&&t.value&&!t.parentElement.hidden).map(([k,t])=>t.dataset.origin+' · '+t.dataset.inferred+' · '+(t.selectedOptions?.[0]?.textContent||t.value))
+ if(approveSubmission(d.mode,[r.name,x.title,...(guesses.length?['请核对以下建议项',...guesses]:[]),x.currency+' '+r.amount+' · 最低单件试算毛利 '+r.profit,r.count+' 个规格，共 '+r.units+' 件，跳过 '+r.skip+' 组'])){
+  let result=await api('publish',{...d,sig:r.sig});set('status',result);if(!batch)$('status').scrollIntoView({block:'center'})
+  return result
+ }
+}
+let rowList=[],edits={},localColors={},localSizes={},attributesList=[],basePrice='',version=0,shape='',lastMarket='',chartSupported=true,chartRequired=false,dimRequired=false,gridTimer
+const palette={'黑':['Black','Negro'],'白':['White','Blanco'],'蓝':['Blue','Azul'],'红':['Red','Rojo'],'粉':['Pink','Rosa'],'绿':['Green','Verde'],'灰':['Gray','Gris'],'紫':['Purple','Morado'],'黄':['Yellow','Amarillo'],'棕':['Brown','Marrón'],'米':['Beige','Beige'],'橙':['Orange','Naranja'],'金':['Gold','Dorado'],'银':['Silver','Plateado'],'藏青':['Navy','Azul marino'],'卡其':['Khaki','Caqui']}
+function colorName(c){
+ const a=c.replaceAll('色',''),k=v('currency')==='USD'?0:1
+ if(Object.hasOwn(palette,a))return palette[a][k]
+ if(/^[a-zA-ZÀ-ÿ /-]+$/.test(c))return c
+ return [...a].every(ch=>Object.hasOwn(palette,ch))?[...a].map(ch=>palette[ch][k]).join(' / '):''
+}
+const mxSizes=[6,7,8,9,10,11,11.5,12,12.5,13.5,14,15,16,17,18,18.5,19,20,20.5,21.5,22,23,23.5,24,24.5,25,26,26.5,27.5,28,29,29.5,30.5,31]
+function displaySize(s){
+ if(Object.hasOwn(localSizes,s))return localSizes[s]
+ if(v('currency')!=='MXN')return ''
+ return s.split('-').map(k=>mxSizes[Number(k)-15]).join('-')
+}
+function chartImage(){
+ const data=[...new Set(rowList.map(row=>row[2]))].map(s=>[s,displaySize(s)]).filter(a=>a[1])
+ need(data.length,'请先生成规格并填写尺码')
+ const canvas=document.createElement('canvas')
+ const height=Math.max(680,220+data.length*60)
+ canvas.width=1600;canvas.height=Math.ceil(height*1.6)
+ const ctx=canvas.getContext('2d')
+ ctx.scale(1.6,1.6);ctx.fillStyle='#fff';ctx.fillRect(0,0,1000,height)
+ ctx.fillStyle='#173e36';ctx.fillRect(0,0,1000,140)
+ ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 38px Arial';ctx.fillText('Guía de tallas · México',500,55)
+ ctx.font='26px Arial';ctx.fillText('Talla de origen',250,112);ctx.fillText('Talla MX',750,112)
+ for(let [i,row] of data.entries()){
+  const y=140+i*60
+  ctx.fillStyle=i%2?'#ffffff':'#eff6f2';ctx.fillRect(0,y,1000,60)
+  ctx.fillStyle='#173e36';ctx.font='bold 29px Arial';ctx.fillText(row[0],250,y+40);ctx.fillText(row[1],750,y+40)
+ }
+ ctx.font='22px Arial';ctx.fillText('Equivalencias orientativas. El ajuste puede variar según el modelo.',500,height-28)
+ return canvas.toDataURL('image/png')
+}
+task('showChart',async()=>{
+ const f=$('chart').files[0]
+ need(f||v('currency')==='MXN','美区请上传厂家尺码表')
+ $('big').src=f?await read(f):chartImage();$('zoom').showModal()
+})
+async function useSizeSheet(photos){
+ let r=await api('sizeMap',{currency:v('currency'),sizes:product().sizes,photo:photos})
+ Object.assign(localSizes,r);draw()
+ set('chartStatus',Object.keys(r).length?'已采用厂家明确对应的尺码，其余墨西哥码用估算值。':'未找到明确对应关系，墨西哥码按默认表估算。')
+}
+
+function group(k){return attributesList.find(a=>String(a.id)===v(k))}
+function values(k){return group(k)?.values||[]}
+function mapValue(k,t){
+ const s=String(t||'').trim()
+ if(!s)return ''
+ let hit=values(k).find(o=>String(o.name).trim().toLowerCase()===s.toLowerCase())
+ return hit?'#'+hit.id:values(k).length&&!group(k).is_customizable?'':s
+}
+function refreshLists(){
+ for(let k of ['color','size']){
+  let el=$(k+'List');el.replaceChildren()
+  for(let o of values(k))el.append(new Option(o.name,o.name))
+ }
+}
+function resetGrid(){
+ edits={};localColors={};localSizes={};rowList=[];version++;shape='';$('skuRows').replaceChildren()
+ $('bulkPrice').value=$('bulkQty').value='';$('feed').value=''
+}
+function currentShape(){return JSON.stringify(['model','pid','colors','sizes','currency'].map(v))}
+async function grid(importing=false){
+ const rev=++version,stamp=currentShape()
+ if(lastMarket!==v('currency')){resetMarket();lastMarket=v('currency')}
+ if(!v('model')||!v('colors')||!v('sizes')){rowList=[];shape='';draw();return}
+ try{
+  let x=product();delete x.pics
+  const result=await api('variants',{x,feed:importing?v('feed'):''})
+  if(rev!==version||stamp!==currentShape())return
+  rowList=result;shape=stamp
+  const stamps=new Map()
+  if(importing)for(let line of v('feed').split(/\r?\n/)){
+   let [pid,c,s,n,t]=line.split(/[，,\t]/).map(k=>k.trim())
+   if(pid===v('pid')&&t)stamps.set(c+'|'+s,Date.parse(t.replace(' ','T')+(/Z$|[+-]\d\d:?\d\d$/.test(t)?'':'+08:00')))
+  }
+  for(let [code,c,s,n] of result){
+   let e=edits[code]??={}
+   if(!importing&&e.qty===undefined)Object.assign(e,{qty:'50',preset:true})
+   if(importing){e.preset=false;e.qty=String(n);e.source=true;e.time=stamps.get(c+'|'+s);e.cap=n;e.feed=v('feed')}
+  }
+  draw()
+ }catch(err){if(rev===version){rowList=[];shape='';draw();set('summary',err.message)}}
+}
+function resetMarket(){set("chartStatus","墨西哥码按欧码估算，美区请按厂家表填写。");rowList=[];shape='';edits={};localColors={};localSizes={};$('bulkPrice').value='';$('bulkQty').value=''}
+function mark(el,b){el.classList.toggle('missing',!!b)}
+function stale(e){return !e.preset&&+e.qty>0&&(!e.time||Date.now()-e.time>900000)}
+function countRows(){
+ let n=0,units=0
+ for(let [code,c,s] of rowList){
+  const e=edits[code],qty=+e?.qty||0
+  if(!e?.cells)continue
+  const [color,size,price,stock,state]=e.cells
+  let pending=qty>0&&(!mapValue('color',color.value)||!mapValue('size',size.value))
+  mark(color,qty>0&&!mapValue('color',color.value));mark(size,qty>0&&!mapValue('size',size.value))
+  mark(stock,stale(e)||qty>100||qty<0||!Number.isInteger(qty));mark(price,price.value&&(+price.value<=0||!price.validity.valid))
+  state.textContent=qty<=0?'跳过':e.preset?'预设':stale(e)?'已过期':pending?'待映射':e.source?'表格':'手填'
+  if(qty>0&&!stale(e)){n++;units+=qty}
+ }
+ set('summary',rowList.length?rowList.length+' 组规格 · 已填 '+n+' 组 · '+units+' 件':'填写货号、原色和原码后自动生成')
+}
+function setQty(e,t){
+ e.preset=false;e.qty=t
+ if(!e.source)e.time=Date.now()
+}
+function draw(){
+ showMedia()
+ const body=$('skuRows');body.replaceChildren()
+ set('priceHead','零售价 · '+v('currency'));set('sizeHead',v('currency')==='USD'?'美国码':'墨西哥码')
+ for(let [code,c,s] of rowList){
+  const tr=body.insertRow(),e=edits[code]
+  function cell(t){let td=tr.insertCell();td.textContent=t;return td}
+  function field(t,kind){
+   const input=document.createElement('input');input.value=t||'';input.autocomplete='off'
+   if(kind==='color'||kind==='size'){
+    input.setAttribute('list',kind+'List');input.placeholder='待确认'
+    input.oninput=()=>{
+     const idx=kind==='color'?1:2,key=idx===1?c:s
+     ;(idx===1?localColors:localSizes)[key]=input.value
+     for(let row of rowList)if(row[idx]===key&&row[0]!==code)edits[row[0]].cells[idx-1].value=input.value
+     countRows()
+    }
+   }else{
+    input.type='number';input.min=kind==='qty'?0:.01;input.step=kind==='qty'?1:.01
+    if(kind==='qty')input.max=e.source?e.cap:100
+    input.placeholder=kind==='qty'?'0':basePrice||'待试算'
+    input.oninput=()=>{if(kind==='qty')setQty(e,input.value);else e.price=input.value;countRows()}
+   }
+   cell('').append(input);return input
+  }
+  const skuCell=cell(code)
+  if(/-Color[a-f0-9]{6}-/.test(code)){
+   let fix=document.createElement('button');fix.textContent='填英文颜色'
+   fix.onclick=async()=>{
+    let t=prompt('为 '+c+' 填写英文颜色，如 LightBlue。该颜色下的库存和单行售价需重新核实。')
+    if(!t)return
+    if(!/^[a-zA-Z][a-zA-Z0-9]{0,31}$/.test(t)){alert('只填英文和数字');return}
+    english[c]=t;await grid()
+   }
+   skuCell.append(fix)
+  }
+  cell(c);let col=field(localColors[c]??colorName(c),'color');cell(s)
+  e.cells=[col,field(displaySize(s),'size'),field(e.price,'price'),field(e.qty,'qty'),cell('')]
+ }
+ countRows()
+}
+function updatePrices(){for(let [k] of rowList)if(edits[k]?.cells)edits[k].cells[2].placeholder=basePrice||'待试算'}
+function skuData(){
+ need(shape===currentShape()&&rowList.length,'请先核对货号、颜色和尺码')
+ const colors={},sizes={},prices={},presets=[],lines=[],feeds=new Set()
+ let active=0
+ for(let [code,c,s] of rowList){
+  const e=edits[code],n=+e.qty||0
+  if(!n)continue
+  need(!/-Color[a-f0-9]{6}-/.test(code),'请先补充英文颜色：'+c)
+  need(Number.isInteger(n)&&n>0&&n<=100&&!stale(e),'请核实库存：'+code)
+  colors[c]=mapValue('color',e.cells[0].value);sizes[s]=mapValue('size',e.cells[1].value)
+  need(colors[c]&&sizes[s],'请核对当地颜色和尺码：'+code)
+  if(e.price){need(+e.price>0&&e.cells[2].validity.valid,'请核对售价：'+code);prices[code]=e.price}
+  if(e.source){need(n<=e.cap,'数量超过库存表：'+code);feeds.add(e.feed)}
+  else if(e.preset)presets.push(code)
+  else lines.push([v('pid'),c,s,n,new Date(e.time).toISOString()].join(','))
+  active++
+ }
+ need(active,'请填写已核实的库存，或导入库存表')
+ return {presets,mapping:{[v('color')]:colors,[v('size')]:sizes},prices,feed:[...feeds,...lines].join('\n'),limits:Object.fromEntries(rowList.map(([k])=>[k,+edits[k].qty||0]))}
+}
+for(let k of ['model','colors','sizes','pid'])$(k).oninput=()=>{
+ if(k==='pid'||k==='model')resetGrid()
+ clearTimeout(gridTimer);gridTimer=setTimeout(()=>grid(),180)
+}
+task('applyFeed',async()=>{need(v('feed'),'请粘贴库存表');await grid(true)})
+for(let id of ['setPrice','resetPrice','setQty'])task(id,async()=>{
+ need(rowList.length&&shape===currentShape(),'请先生成规格')
+ const qty=id==='setQty',t=qty?v('bulkQty'):id==='resetPrice'?'':v('bulkPrice')
+ if(qty)need(t!==''&&+t>=0&&+t<=100&&Number.isInteger(+t),'库存请填 0 至 100 的整数')
+ else if(id==='setPrice')need(+t>0&&$('bulkPrice').validity.valid,'请填写正数售价，最多两位小数')
+ for(let [k] of rowList){
+  let e=edits[k]
+  if(qty)setQty(e,e.source?String(Math.min(e.cap,+t)):t)
+  else e.price=t
+ }
+ draw()
+})
+task('translate',async()=>{
+ let f=$('chart').files[0];need(f&&rowList.length,'请上传厂家对照表并生成规格')
+ await currentAI()
+ await useSizeSheet([await preview(await read(f))])
+})
+setInterval(countRows,30000)
+
+async function smoke(){
+ const report=api
+ try{
+  await startupReady
+  need(shops.length===1&&v('shop')==='mock'&&v('currency')==='MXN'&&v('warehouse')==='3')
+  need(await api('lastShop')==='mock')
+  await api('lastShop',{id:'missing'})
+  $('shop').value='';clearStore();restorePending=true;await refreshShops(true)
+  need(!v('shop')&&!v('warehouse'))
+  highlight()
+  need($('shop').classList.contains('missing')&&$('warehouse').classList.contains('missing'))
+  $('currency').value='USD'
+  await api('lastShop',{id:'mock'})
+  restorePending=true;await refreshShops(true)
+  need(v('shop')==='mock'&&v('warehouse')==='3')
+  need(v('currency')==='MXN'&&!$('shop').classList.contains('missing')&&!$('warehouse').classList.contains('missing'))
+  const draftTest=adaptDraft({currency:'USD',override:'12',category:'old',fx:6.7})
+  need(draftTest.currency==='MXN'&&!draftTest.override&&!draftTest.category&&draftTest.fx==='2.98')
+  need(v('grams')==='400')
+  const quoteTest=await api('price',{x:{...form(),price:40}})
+  need(quoteTest.freight==='152.70'&&quoteTest.amount==='367.44'&&v('brand')==='无品牌')
+  const boxTest=await api('price',{x:{...form(),price:40,L:30,W:20,H:10}})
+  need(boxTest.freight==='189.70'&&boxTest.billable==='750')
+  const original=api
+  api=async()=>({attrs:[{id:'100007',name:'Talla',type:'SALES_PROPERTY'},{id:'100089',name:'Especificaciones',type:'SALES_PROPERTY',is_customizable:true}],values:{}})
+  $('category').value='1';await attributes(false)
+  need(v('color')==='100089'&&v('size')==='100007')
+  clearAttrs();api=original
+  api=async()=>({attrs:[{id:'7',type:'PRODUCT_PROPERTY',name:'Material de la suela',is_required:true,values:[{id:'72',name:'Goma'},{id:'73',name:'MD'}]}],inferred:['7'],values:{props:{'7':'72'}}})
+  await attributes(true)
+  let material=props[0][1]
+  need(material.value==='72'&&material.dataset.inferred&&!material.classList.contains('missing'))
+  const mockAI=api
+  api=async()=>({...await mockAI(),inferred:[],local:['7']})
+  clearAttrs();await attributes(true);material=props[0][1]
+  need(material.value==='72'&&material.dataset.origin==='本地建议')
+  material.value='73';material.oninput();api=mockAI;await attributes(true)
+  need(props[0][1].value==='73'&&!props[0][1].dataset.inferred)
+  clearAttrs();api=original
+  const beforePics=pics
+  pics=['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='];$('title').value='Prueba';$('category').value=''
+  api=async(op,d)=>op==='matchCategory'?'1':op==='attributes'?{attrs:[],values:{}}:op==='catalog'?{cats:{1:'测试类目'},wh:{3:'模拟仓',4:'顺辉见龙亭仓库'},warnings:[]}:original(op,d)
+  $('warehouse').value='';await loadStore()
+  need(v('warehouse')==='4'&&category()==='1'&&schema==='1',v('warehouse')+' '+$('rule').textContent+' '+$('status').textContent)
+  pics=beforePics;$('title').value='';clearAttrs();api=original
+  const oldPreview=preview,oldDetail=extractDetail
+  pool=Array.from({length:21},(_,i)=>'test'+i);pics=pool.slice(0,3)
+  preview=async p=>p;extractDetail=async(p,b)=>p+'detail'
+  api=async(op,d)=>op==='crops'?[[4],[5],[6],[7],[8],[9],[10]]:[3,4,5,6,7,8,9]
+  await completeGallery(pool)
+  need(pics.length===9&&new Set(pics).size===9&&pics[0]==='test0')
+  preview=oldPreview;extractDetail=oldDetail;api=original
+  api=async()=>{throw Error('模拟网络错误')}
+  await refreshShops()
+  api=original
+  need(shops.length===1&&$('shop').options[1].value==='mock'&&!$('shop').disabled)
+  let res=await api('price',{x:{...form(),price:'35',grams:'300',override:'18.99'}})
+  need(res.amount==='18.99')
+  populate({pics:['flower.png','flower.png?2'],model:'Yuzuha'})
+  $('pid').value='2387768';$('model').value='C82';$('colors').value='米绿,灰红,黑色';$('sizes').value='39,40,41,42,43,44,45,46'
+  await grid();need(rowList.length===24&&$('skuRows').rows.length===24)
+  opts('color',{'11':'Color'});opts('size',{'12':'Talla'});$('color').value='11';$('size').value='12'
+  $('bulkPrice').value='450.50';await $('setPrice').onclick()
+  need(rowList.every(([k])=>edits[k].preset&&edits[k].cells[3].value==='50'))
+  $('title').value='A'.repeat(154);need(!titleLength());$('title').value+='B';need(titleLength())
+  const prevMedia=api,prevPreview=preview
+  mediaPool=Array.from({length:12},(_,i)=>'mock'+i);preview=async p=>p
+  api=async()=>({details:[3,4,5,6,7,8,9,10,11],colors:{'米绿':0,'灰红':1,'黑色':2}})
+  await matchMedia()
+  need(details.length===9&&details.every(p=>!pics.includes(p))&&$('colorStrip').children.length===3&&colorPics['黑色']==='mock0')
+  details=details.slice(0,8);showMedia()
+  need(!$('detailStrip').querySelector('.missing')&&$('detailCount').textContent.includes('8 张'))
+  api=prevMedia;preview=prevPreview
+  need(skuData().presets.length===24&&!skuData().feed)
+  const chartTest=new Image();chartTest.src=chartImage();await chartTest.decode()
+  need(Math.min(chartTest.width,chartTest.height)>=1024)
+  need(await prepareImage(chartTest.src,'尺码表',true)===chartTest.src)
+  need(approveSubmission('AS_DRAFT',[]))
+  let ce=edits['C82-Black-39'].cells
+  need(ce[1].value==='24.5'&&chartImage().startsWith('data:image/png'))
+  need(ce[0].value==='Negro'&&ce[2].value==='450.50')
+  ce[1].value='25';ce[1].oninput();ce[3].value='8';ce[3].oninput()
+  need(skuData().limits['C82-BeigeGreen-39']===50)
+  need(edits['C82-BeigeGreen-39'].cells[1].value==='25'&&skuData().limits['C82-Black-39']===8)
+  $('feed').value='2387768,黑色,39,4,'+new Date(Date.now()-3000).toISOString()
+  await grid(true);$('bulkQty').value='10';await $('setQty').onclick()
+  need(skuData().limits['C82-Black-39']===4)
+  $('currency').value='USD';defaults();await grid();need(edits['C82-Black-39'].qty==='50'&&edits['C82-Black-39'].preset&&!localSizes['39'])
+  let img=await preview('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');need(img.startsWith('data:image/jpeg'))
+  $('warehouse').add(new Option('old','11'));$('warehouse').value='11';$('category').value='old';$('currency').value='MXN';$('currency').onchange()
+  need(!v('category')&&!v('warehouse')&&$('rate').parentElement.hidden&&v('fx')==='2.98')
+  let tiles=$('strip').children;need(tiles.length===9&&tiles[0].offsetTop===tiles[1].offsetTop)
+  tiles[0].ondrop({preventDefault(){},dataTransfer:{getData:()=>'1'}});need(pics[0]==='flower.png?2')
+  await api('draft',{data:{pics,model:v('model')}});need((await api('restore')).model==='C82')
+  const jobs=batchInput('https://a.sooxie.com/detail/111?src=1\nhttps://a.sooxie.com/detail/111\nhttps://a.sooxie.com/detail/222\nhttps://a.sooxie.com/detail/333')
+  need(jobs.length===3)
+  $('shop').value='mock';$('mxLocal').value='25'
+  const fakeImport=async link=>{
+   let pid=link.split('/').pop()
+   if(pid==='222')throw Error('模拟单款失败')
+   populate({pid,model:'T'+pid,price:40,pics:['flower.png'],link})
+  }
+  let posted=0
+  const fakeSend=async b=>{need(b&&v('mode')==='AS_DRAFT');posted++;return '模拟成功'}
+  const run1=await processBatch(jobs,false,'mock',fakeImport,batchSnapshot,fakeSend)
+  need(run1.ready===2&&run1.failed===1&&!posted&&basePrice==='401.22')
+  need((await api('batchOpen',{shop:'mock',pid:'111'})).model==='T111')
+  need(!(await api('batchList',{shop:'other'})).length)
+  const run2=await processBatch(jobs,true,'mock',fakeImport,batchSnapshot,fakeSend)
+  need(run2.sent===2&&posted===2)
+  await openBatch('333','mock');need(v('model')==='T333'&&v('mxLocal')==='25')
+  const run3=await processBatch(jobs,true,'mock',async link=>{await fakeImport(link);batchStopping=true},batchSnapshot,fakeSend)
+  need(run3.ready===1&&!run3.sent&&posted===2)
+  chrome.webview.postMessage('passed')
+ }catch(e){await report('testFailure',{trace:String(e.stack)});chrome.webview.postMessage('failed')}
+}
+defaults();render();const startupReady=refreshShops(true)
+</script></html>
+
+
+
