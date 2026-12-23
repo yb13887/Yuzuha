@@ -7,7 +7,7 @@ using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
 [assembly: System.Reflection.AssemblyTitle("Yuzuha")]
 [assembly: System.Reflection.AssemblyProduct("Yuzuha")]
-class Yuzuha:Form {
+partial class Yuzuha:Form {
  WebView2 view=new WebView2();
  Process engine;
  bool test;
@@ -38,6 +38,13 @@ class Yuzuha:Form {
     core.WebMessageReceived+=async(s,e)=>{
      if(e.Source!=page)return;
      string json=e.WebMessageAsJson;
+     if(!test && json.StartsWith("\"market:")){
+      string command=e.TryGetWebMessageAsString().Substring(7);
+      if(command=="check")CheckSites();
+      else if(command=="stop"){foreach(var win in market)if(win!=null)win.Close();if(supplier!=null)supplier.Close();}
+      else OpenMarket(command);
+      return;
+     }
      if(!test && json.StartsWith("\"packs:")){
       string request=e.TryGetWebMessageAsString().Substring(6);
       if(request=="open")Process.Start("explorer.exe",Directory.CreateDirectory(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"图包")).FullName);
@@ -57,6 +64,7 @@ class Yuzuha:Form {
      }catch{if(!IsDisposed)core.PostWebMessageAsJson("{\"error\":\"本地服务中断，请重新打开软件\"}");}
      finally{mutex.Release();}
     };
+    if(!test)core.DOMContentLoaded+=(o,a)=>CheckSites();
     core.Navigate(page);
     if(test){await System.Threading.Tasks.Task.Delay(1100);if(!IsDisposed)await core.ExecuteScriptAsync("smoke()");}
    }catch(Exception ex){if(!test)MessageBox.Show(ex.Message,Text);Close();}
@@ -72,7 +80,7 @@ class Yuzuha:Form {
   if(!login&&!System.Text.RegularExpressions.Regex.IsMatch(link,@"^https://[a-zA-Z0-9-]+\.sooxie\.com/detail/[0-9]+$")){PackResult("invalid");return;}
   string id=login?"":new Uri(link).Segments[2];
   var w=new Form {Text="Yuzuha · 幸福街",Width=1180,Height=820,StartPosition=FormStartPosition.CenterParent,Icon=this.Icon};
-  supplier=w;
+  supplier=w;++epochs[4];State(4,"unknown");
   var browser=new WebView2 {Dock=DockStyle.Fill};
   var line=new FlowLayoutPanel{Dock=DockStyle.Top,Height=50};
   var back=new Button{Text=login?"登录完成，关闭":"已登录，继续下载",Width=165,Height=38};
@@ -84,11 +92,11 @@ class Yuzuha:Form {
    if(done)return;
    done=true;timer.Stop();timer.Dispose();
    if(!w.IsDisposed)w.Close();
-   if(!login)PackResult(result);
+   if(!login){if(result.StartsWith(id+"_"))State(4,"in");PackResult(result);}
   };
-  w.FormClosed+=delegate{supplier=null;if(!done){done=true;timer.Dispose();if(!login)PackResult("cancel");}};
+  w.FormClosed+=delegate{supplier=null;if(login&&!IsDisposed)BeginInvoke(new Action(async delegate{await Probe(4);}));if(!done){done=true;timer.Dispose();if(!login)PackResult("cancel");}};
   Action<string> show=message=>{
-   if(done)return;timer.Stop();waiting=true;msg.Text=message;
+   if(done)return;timer.Stop();waiting=true;msg.Text=message;State(4,"verify");Notify("defer:4");
    if(!w.Visible)w.Show(this);
    w.Activate();
   };
@@ -105,7 +113,9 @@ class Yuzuha:Form {
    };
    b.NewWindowRequested+=(sender,e)=>{e.Handled=true;if(e.Uri.StartsWith("https://"))b.Navigate(e.Uri);};
    b.NavigationCompleted+=async(sender,e)=>{
-    if(done||downloading)return;if(login||waiting){if(!e.IsSuccess)msg.Text="幸福街连接中断，请检查网络后刷新。";return;}
+    if(done||downloading)return;
+    if(!login&&waiting&&e.IsSuccess&&b.Source.TrimEnd('/')==link){waiting=false;clicked=false;timer.Start();}
+    if(login||waiting){if(!e.IsSuccess)msg.Text="幸福街连接中断，请检查网络后刷新。";return;}
     if(!e.IsSuccess){if(!clicked)finish("network");return;}
     if(b.Source.TrimEnd('/')!=link){
      show("请完成幸福街登录或网站验证，再点击继续下载。");return;
@@ -145,8 +155,8 @@ class Yuzuha:Form {
   }catch{if(login)MessageBox.Show("无法打开幸福街，请检查 WebView2。");finish("network");}
  }
  protected override void OnFormClosed(FormClosedEventArgs e){
+  foreach(var c in keepAlive)if(c!=null)c.Dispose();
   if(engine!=null){try{if(!engine.HasExited)engine.Kill();}catch(InvalidOperationException){}engine.Dispose();}
   base.OnFormClosed(e);
  }
 }
-

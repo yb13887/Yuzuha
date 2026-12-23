@@ -5,19 +5,91 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#253933;font:14px/1.6 "Microsoft YaHei UI",sans-serif}header{background:#173e36;color:white;position:sticky;top:0;z-index:4}main,header>div{width:min(1250px,96%);margin:auto}header>div,.row{display:flex;align-items:center;gap:10px}header>div{height:72px}header strong{font-size:20px;letter-spacing:2px}header img{width:40px}.grow{flex:1}button,select,input,textarea{font:inherit;border:1px solid #dce3df;border-radius:9px;padding:9px 12px;color:inherit;background:white;min-width:0}button{cursor:pointer;font-weight:600;white-space:nowrap}button:hover{filter:brightness(.94)}header button,header select{background:#2d514a;border-color:#46675f;max-width:255px}input,textarea,select{width:100%;display:block;margin-top:4px}input:focus,textarea:focus,select:focus{outline:2px solid #91bdac}textarea{resize:vertical}.primary{background:#156553;border-color:#156553;color:white}.gold{background:#f9d49a;color:#493824;border-color:#f9d49a}section,dialog{background:white;border:1px solid #e5e7df;border-radius:17px;padding:21px 24px;margin-bottom:16px}dialog{margin:auto;width:min(530px,90%);color:inherit}dialog::backdrop{background:#0c262066}h2{font-size:17px;margin:0 0 12px}small,label,summary{color:#64746e;font-size:13px}label{display:block;margin:8px 0}summary{cursor:pointer;padding:10px 0}.columns{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}.fields>*{min-width:0}#strip{display:flex;gap:10px;overflow-x:auto;margin:16px 0 5px;padding-bottom:5px}.tile{flex:1 0 102px;position:relative;aspect-ratio:1;border-radius:12px;background:#f6f8f5;border:1px dashed #d4ded7;display:grid;place-items:center;color:#97a69d}.tile img{position:absolute;width:100%;height:100%;object-fit:contain;border-radius:10px;cursor:grab}.tile:first-child{border:2px solid #22816a}.tile b{position:absolute;bottom:4px;left:4px;background:#156553;color:white;font-size:11px;padding:2px 8px;border-radius:6px}.tile button{position:absolute;top:3px;right:3px;padding:0 6px}.tile.over{background:#ffe4b8}#status{padding:13px 4px;white-space:pre-wrap;color:#34665b}#quote{margin:10px 0;padding:13px 16px;background:#edf6f2;border-radius:12px;color:#125646;white-space:pre-line;font-weight:bold}.row input,.row select{margin:0}dialog h2{margin-top:8px}#loading{position:fixed;inset:0;background:#12362b70;z-index:10;color:white;place-items:center;font-size:20px}#loading:not([hidden]){display:grid}#zoom img{width:100%;max-height:72vh;object-fit:contain}#zoom{width:75vw}main{padding-bottom:20px}@media(max-width:920px){.columns{display:block}header strong{display:none}.row{flex-wrap:wrap}}
 #scroll{max-height:480px;overflow:auto;margin-top:14px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;white-space:nowrap}th,td{padding:7px;text-align:left;border-bottom:1px solid #edf1ee}th{background:#e6f1ec;position:sticky;top:0;color:#235447}td input{min-width:90px;margin:0;padding:7px}td:nth-child(3) input{min-width:135px}tr:hover td{background:#f7faf8}#bulk{padding:12px;background:#f4f7f4;border-radius:10px;margin:10px 0;flex-wrap:wrap}#bulk input{width:140px}.missing{border:1px solid #c34136!important;background:#fff3f1}#properties label[hidden],#optionalProps label[hidden]{display:none}#summary{color:#156553}#properties select,#optionalProps select{max-width:100%}
 #mediaPanel[hidden]{display:none}.thumbs{display:flex;gap:9px;overflow:auto;padding:6px 0 10px}.thumbs button{padding:4px;color:#24574d;min-width:76px;white-space:normal}.thumbs img{width:74px;height:74px;display:block;object-fit:contain;margin:auto;border-radius:6px}.thumbs button:hover{border-color:#16826c}#pickList{flex-wrap:wrap;max-height:55vh}#picker{width:min(780px,94%)}#mediaPanel{border-top:1px solid #e3ece8;margin-top:12px;padding-top:12px}#mediaPanel h3{font-size:14px;margin:5px 0}#mediaPanel .thumbs:empty{display:none}
-[hidden]{display:none!important}</style>
+[hidden]{display:none!important}/* Sage and lavender */
+:root{--ink:#273951;--line:#d7dfea;--iris:#655a97;--lake:#346970;--mist:#f6f8fd;scroll-padding-top:96px;scrollbar-color:#b2c2d4 transparent}
+body{background:linear-gradient(115deg,#c8ddce,#e4daf5) fixed;color:var(--ink);font-family:"Segoe UI","Microsoft YaHei UI",sans-serif}
+
+main,header>div{width:min(1300px,94%)}
+header{background:linear-gradient(110deg,#f9fcffef,#f4f1ffdb 58%,#f8fbffed);backdrop-filter:blur(14px);border-bottom:1px solid #ffffffab;box-shadow:0 3px 15px #3c53710d;color:var(--ink)}
+header>div{height:70px;gap:9px}
+header img{width:43px;filter:drop-shadow(0 2px 3px #70569444)}
+header strong{font:600 29px Georgia,serif;letter-spacing:.6px;color:#434574}
+header select,header button,button{background:#ffffffdb;border-color:var(--line);color:#41526c;box-shadow:0 2px 4px #36497a08}
+header select{margin:0;max-width:222px;background:#fdfdff;color:#364465;font-weight:600}
+button,input,select,textarea{border-radius:10px;border-color:var(--line);transition:background-color .15s,box-shadow .15s,border-color .15s}
+input,textarea,select{color:var(--ink);background:#fbfcff;font-size:14px;font-variant-numeric:tabular-nums}
+input::placeholder,textarea::placeholder{color:#79879d}
+input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:none;background-color:white;border-color:#8a86bc;box-shadow:0 0 0 3px #877fc52a}
+button:hover:not(:disabled){filter:none;background-color:#f4f3ff;border-color:#aaa8d3;box-shadow:0 3px 10px #434c8917}
+button:active{transform:translateY(1px)}
+button:disabled,select:disabled{opacity:.64;cursor:default}
+.primary,.gold{color:white;background:linear-gradient(115deg,#477e84,#38657d);border:1px solid #365f7917;box-shadow:0 3px 8px #396b7a24}
+#ai,#save,#expandTitle,#rematch,#fill,#translate{color:white;background:linear-gradient(115deg,#776bad,#625894);border-color:transparent;box-shadow:0 3px 9px #63579524}
+#expandTitle,#fill,#rematch,#translate{color:#60558e;background:#f0eefb;border-color:#e0dcf6;box-shadow:none}
+.primary:hover:not(:disabled),#ai:hover,#save:hover{filter:brightness(1.09);color:white}
+button svg,h2 svg{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-right:6px}
+#status{margin:18px 0 14px;display:table;background:#faffffed;padding:8px 15px;border:1px solid #fff9;border-radius:14px;color:#314f64;font-size:13px;box-shadow:0 3px 15px #35517516;overflow-wrap:anywhere}
+#status:before{display:inline-block;content:'';height:8px;width:8px;border-radius:50%;background:#54968c;margin-right:11px;box-shadow:0 0 0 4px #89c6b739}
+section,dialog{background:#fffffffa;border:1px solid #ffffff;border-radius:19px;box-shadow:0 5px 20px #3a53750b,0 1px 2px #44597c12}
+section{padding:20px 23px;margin-bottom:18px}
+.columns{gap:18px;grid-template-columns:minmax(0,1.46fr) minmax(0,1fr)}
+h2{font-size:17px;letter-spacing:.4px;display:flex;align-items:center;margin:0 0 10px}
+.row h2{margin:0}
+h2 svg{width:31px;height:31px;padding:6px;background:#e2f2ee;color:#36736e;border-radius:10px;margin-right:10px}
+.columns>div+div h2 svg{color:#70599a;background:#eee9fa}
+.columns>div+div section+section h2 svg{color:#956144;background:#fff0df}
+#skuPanel h2 svg{color:#42659b;background:#e6effd}
+small,label,summary{color:#51627a}summary{font-weight:600;color:#58648c}
+#gallery{background:linear-gradient(125deg,#fffffff7,#fafbfff7);backdrop-filter:blur(14px)}
+#link{background:#fff;padding-left:15px}
+.hint{display:block;margin:7px 0 0}
+#packInfo,#mediaMessage{color:#436978;font-size:13px;overflow-wrap:anywhere}
+#batchBox{margin:13px 0 8px;background:linear-gradient(100deg,#e5f3f1,#eceefa 60%,#f5edf9);padding:0 16px;border-radius:11px}
+#batchBox[open]{padding-bottom:14px}
+#batchBox summary{color:#385f71;padding:10px 0}
+#batchBox summary::marker{color:#568484}
+#strip{margin:13px 0 2px}
+.tile{background:linear-gradient(145deg,#f1f5fc,#f7f7fc);border-color:#c6d2e3;color:#8493af;font:italic 19px Georgia,serif}
+.tile:nth-child(3n+2){background:linear-gradient(145deg,#f0effa,#f8f7fc)}
+.tile:nth-child(3n){background:linear-gradient(145deg,#edf6f6,#f3f7fa)}
+.tile:first-child{border-color:#729f9f;background:#edf7f4;color:#497675}
+.tile b,.tile button{font:600 12px/1.5 "Microsoft YaHei UI",sans-serif}
+.tile b{background:#396f75e8}
+.tile.over{background:#e1dcfa;border-color:#8675bb}
+.tile button{padding:1px 6px;background:#ffffffee}
+#note,#summary{color:#48697c}
+#quote{background:linear-gradient(120deg,#e4f3f0,#e8eefb);color:#31586d;line-height:1.8;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+#quote::first-line{font-size:15px;font-weight:700}
+#scroll{border-radius:12px;border:1px solid #e3e9f2}
+th{background:#e8edfa;color:#414e73}td{border-color:#e7ecf4}tbody tr:nth-child(even){background:#f9fbfe}tr:hover td{background:#edf6f5}
+#bulk{background:#eff3fa}.thumbs button{color:#416377}.thumbs button:hover{border-color:#9789c2}
+.missing{background:#fff4f3;border-color:#c35c61!important}
+dialog{box-shadow:0 18px 80px #18275542;max-height:90vh}
+dialog::backdrop,#loading{background:#26375261;backdrop-filter:blur(5px)}
+#loading>div{background:#fafaff;color:#4d527e;box-shadow:0 12px 55px #26345133;padding:22px 35px;border-radius:20px;font-size:16px}
+#config h2{padding-top:9px}#config>.row:first-child{position:sticky;top:-21px;padding:10px 0;background:#fff;z-index:1}
+input::file-selector-button{cursor:pointer;border:0;background:#eaeafa;color:#544b88;border-radius:6px;padding:4px 8px}
+@media(max-width:1100px){main,header>div{width:96%}header button svg{display:none}header select{max-width:170px}section{padding:16px}.row{flex-wrap:wrap}#link{min-width:225px}}
+@media(max-width:920px){header>div{height:auto;min-height:64px;flex-wrap:wrap;padding:9px 0;gap:6px}header strong{display:block;font-size:23px}header img{width:32px}header button{padding:7px}header select{max-width:150px}.columns{display:block}}
+@media(max-width:640px){header{position:relative}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}#link{flex-basis:100%}header .grow{display:none}#status{margin-top:10px}}
+@media(max-width:1150px){#strip{gap:6px}.tile{flex-basis:68px}.tile b{font-size:11px;padding:1px 5px}}
+@media(max-width:1020px){header>div{flex-wrap:wrap;height:auto;min-height:66px;padding:8px 0}}
+#actions{margin-top:10px;flex-wrap:wrap;height:auto}#actions summary{color:#536582;cursor:pointer}
+#actions small{margin-left:auto}#config [data-state]{font-size:13px}#config [data-state=in]{background:#e1f2e8;color:#215d4a}#config [data-state=out]{background:#fff0f3;color:#973a56}#config [data-state=verify]{background:#fff2d9;color:#81541b}
+#sourceData{padding:12px 14px;background:#f2f5f8;border-radius:12px;margin-top:8px}#sourceSummary{white-space:pre-wrap;max-height:175px;overflow:auto;line-height:1.8}#sourcePics{display:flex;gap:10px;overflow:auto}#sourcePics img{width:64px;height:64px;object-fit:contain;display:block}
+</style>
 <header><div><img src="flower.png"><strong>Yuzuha</strong><div class=grow></div><select id=shop><option value="">选择授权店铺</option></select><button id=connect>刷新店铺</button><button id=retryShop hidden>重新加载</button><button id=settings>接口设置</button><button id=restore>打开草稿</button><button class=gold id=save>存为草稿</button></div></header>
 <main>
-<div id=status>从爱搜鞋链接或单款照片文件夹开始。导入后自动调用已启用的 AI，按平台用量计费。</div>
-<section>
-<div class=row><input class=grow id=link placeholder="粘贴爱搜鞋商品详情链接"><button id=fetch>导入链接</button><button id=openPacks>图包文件夹</button><button id=browse>选择文件夹</button><button class=primary id=ai>✦ AI 筛图并填写</button></div>
-<small>导入后自动筛图、生成文案和填写属性，可能产生多次 AI 费用。材质为 AI 建议，请按厂家资料复核。</small><div id=packInfo></div><input id=folder type=file webkitdirectory multiple style="display:none">
-<details id=batchBox style="margin:12px 0;background:#f3f8f5;padding:10px 16px;border-radius:12px">
-<summary style="font-weight:bold;color:#12634e">批量上品 · 幸福街多链接</summary>
-<textarea id=batchLinks rows=4 placeholder="每行一个商品详情链接，按商品编号去重"></textarea>
-<small>按当前店铺、仓库、毛利和物流参数逐款处理。每款使用默认包装和库存。会调用 AI 并替换同店同款的本机批量草稿，请先保存当前单品。</small>
+<div id=status>支持多平台商品链接和本地文件夹。导入后自动调用已启用的 AI，按平台用量计费。</div>
+<section id=gallery>
+<div class=row><input class=grow id=link placeholder="粘贴幸福街、1688、淘宝、天猫、拼多多等商品详情链接"><button id=fetch>导入链接</button><button id=browse>选择文件夹</button><button class=primary id=ai>✦ AI 筛图并填写</button></div>
+<div class=row id=actions><button id=marketMenu>平台登录</button><details><summary>采集设置</summary><div class=row><label>1688 拿货数量<input id=buyCount type=number min=1 step=1 value=1 style="width:85px;display:inline-block"></label><button id=openPacks>图包文件夹</button></div></details><small>自动生成可能产生 AI 费用，提交前请核实采购价和库存。</small></div><div id=packInfo></div><details id=sourceData hidden><summary>货源报价与库存</summary><div id=sourceSummary></div><div id=sourcePics></div></details><input id=folder type=file webkitdirectory multiple style="display:none">
+<details id=batchBox >
+<summary>批量上品 <span id=pendingHint></span></summary>
+<textarea id=batchLinks rows=4 placeholder="支持混合多个平台，每行一个完整商品链接"></textarea>
+<small>按当前店铺、仓库、毛利和物流参数逐款处理。每款使用默认包装和库存。会调用 AI 并替换同店同款的本机批量草稿，请先保存当前单品。重试和继续未完成只生成本机草稿。</small>
 <div class=row style="flex-wrap:wrap;height:auto;margin-top:10px"><select id=batchMode style="width:240px"><option value=local>仅生成本机批量草稿</option><option value=store>检查通过直接创建店铺草稿</option></select>
-<button class=primary id=batchStart>开始批量处理</button><button id=batchHistory>查看本机批量草稿</button></div>
+<button class=primary id=batchStart>开始批量处理</button><button id=resumeJobs hidden></button><button id=clearPending hidden>移出未完成列表</button><button id=batchHistory>查看本机批量草稿</button></div>
 <small id=batchReport></small><div id=batchRows style="max-height:260px;overflow:auto"></div></details>
 <div id=strip></div><button id=addMore hidden>补充图片</button><input type=file accept="image/jpeg,image/png" id=morePics multiple style="display:none">
 <small id=note></small>
@@ -55,14 +127,14 @@
 <div class=row><button id=showChart>预览尺码表</button><button id=translate>AI 读取尺码表</button><small><span id=chartStatus>墨西哥码按原码为欧码估算，厂家对照优先，可手改。</span></small></div>
 <details><summary>从库存表导入</summary><label>每行填写商品编号、原色、原码、数量、北京时间<textarea id=feed rows=3 placeholder="2558529,黑色,27,8,2026-12-22 10:30:00"></textarea></label><button id=applyFeed>按库存表更新</button><small>仅匹配有效库存，覆盖手填数量。重复行、过期和未知库存不提交。</small></details>
 <div class=row id=bulk><input type=number id=bulkPrice placeholder="统一零售价" step=".01" min=".01"><button id=setPrice>批量改价</button><button id=resetPrice>跟随试算</button><input type=number id=bulkQty placeholder="已核实库存" min=0 max=100><button id=setQty>批量填库存</button></div>
-<small>每组默认按 50 件提交，未查询厂家库存。批量操作应用于全部规格。手动输入表示已核实可售数量，15 分钟有效，每组最多 100 件。留空或填 0 跳过。</small>
+<small>每组默认 50 件，网页库存仅供核对，不自动同步。批量操作应用于全部规格。手动输入表示已核实可售数量，15 分钟有效，每组最多 100 件。留空或填 0 跳过。</small>
 <div id=scroll><table><thead><tr><th>商家编码 · 英文</th><th>原色</th><th id=colHead>当地颜色</th><th>原码</th><th id=sizeHead>当地尺码</th><th id=priceHead>售价</th><th>可售库存</th><th>核验</th></tr></thead><tbody id=skuRows></tbody></table></div>
 <datalist id=colorList></datalist><datalist id=sizeList></datalist>
 </section>
 <div class=row style="justify-content:flex-end"><button class=primary id=bottom>检查并提交到店铺</button></div></main>
 <dialog id=config><div class=row><h2 class=grow>接口设置</h2><button id=close>关闭</button></div>
 <small>密钥使用 Windows 本机加密，留空保留原值。</small>
-<h2>幸福街</h2><button id=supplierLogin>登录幸福街</button> <small>登录状态保存在本机，失效时会打开登录窗口。</small><h2>AI · 图片与文案</h2>
+<div class=row><h2 class=grow id=markets>平台登录</h2><button id=checkSites>刷新状态</button></div><div class=row style="flex-wrap:wrap"><button id=login0>1688</button><button id=login1>淘宝</button><button id=login2>天猫</button><button id=login3>拼多多</button><button id=supplierLogin>幸福街</button></div><small>点击平台登录。状态根据官网可见提示判断，「可读取」表示最近读取成功，登录状态仍待确认。</small><h2>AI · 图片与文案</h2>
 <label>服务平台<select id=provider><option>DeepSeek</option><option>OpenAI</option></select></label>
 <small id=aiInfo></small><label>API Key<input type=password autocomplete=off id=oa></label>
 <label id=legacy hidden><input id=useLegacy type=checkbox style="width:auto;display:inline"> 确认旧版密钥属于所选平台</label>
@@ -80,9 +152,45 @@
 <dialog id=zoom><img id=big><button onclick="this.parentElement.close()">关闭预览</button></dialog>
 <div hidden id=loading><div style="text-align:center"><span id=busyText>正在处理…</span><button style="display:block;margin:12px auto;color:#154339" hidden id=batchStop>停止批量处理</button></div></div>
 <script>
+const glyphs={
+ connect:'M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6M4 14a8 8 0 0 0 14 4l3-3m0 6v-6h-6',
+ settings:'M3 7h4m5 0h9M3 17h9m5 0h4M7 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+ restore:'M3 19V5h7l2 3h9v3H6l-3 8h16l3-8',
+ save:'M4 4h13l3 3v13H4z M8 4v6h8V4M8 20v-6h8v6',
+ fetch:'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2',
+ browse:'M3 6h7l2 3h9v11H3z',
+ 商品资料:'M5 3h10l4 4v14H5z M14 3v6h5M9 13h6m-6 4h5',
+ 零售价试算:'M5 3h14v18H5z M8 8h8M9 12h.5m5 0h.5M9 16h.5m5 0h.5',
+ 包装与提交:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7 5l10 5',
+ 规格与库存:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
+}
+for(const el of document.querySelectorAll('button,h2')){
+ const path=glyphs[el.id||el.textContent];if(!path)continue
+ el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>')
+}
 const $=id=>document.getElementById(id),v=id=>$(id).value.trim(),set=(id,t)=>$(id).textContent=t
 let queue=[],pics=[],pool=[],cats={},shops=[],schema='',props=[],sourceLink='',timer
-chrome.webview.addEventListener('message',e=>{if(typeof e.data==='string'&&e.data.startsWith('pack:')){if(packResolve)packResolve(e.data.slice(5));packResolve=null;return}const [ok,no]=queue.shift();e.data.error?no(Error(e.data.error)):ok(e.data.data)})
+const pendingViews=new Map()
+let runningBatch=false
+const batchQuantities=new Map()
+function siteState(i,state){
+ const labels={in:'已登录',out:'未登录',verify:'需验证',unknown:'待确认',checking:'检查中',read:'可读取'}
+ const el=$(i===4?'supplierLogin':'login'+i)
+ el.dataset.state=state;el.textContent=([...marketplaces,'幸福街'][i])+' · '+(labels[state]||'待确认')
+}
+chrome.webview.addEventListener('message',e=>{
+ if(typeof e.data==='string'){
+  const raw=e.data,kind=raw.split(':',1)[0],i=kind==='pack'?4:Number(raw.split(':',2)[1])
+  if(kind==='state')siteState(i,raw.split(':')[2])
+  const req=pendingViews.get(i)
+  if(!req)return
+  if(kind==='defer')req.pause()
+  if(kind==='market'||kind==='pack'){
+   pendingViews.delete(i);req.finish(raw.slice(kind==='pack'?5:9))
+  }
+  return
+ }
+ const [ok,no]=queue.shift();e.data.error?no(Error(e.data.error)):ok(e.data.data)})
 function api(op,d={}){return new Promise((ok,no)=>{queue.push([ok,no]);chrome.webview.postMessage({op,...d})})}
 function need(b,m){if(!b)throw Error(m)}
 function task(id,fn){$(id).onclick=async()=>{try{$('loading').hidden=false;await fn()}catch(e){if($('config').open)set('message',e.message);else{set('status',e.message);alert(e.message)}}finally{$('loading').hidden=true}}}
@@ -121,11 +229,11 @@ const keys=['currency','mxLocal','price','grams','margin','override',...rates,'m
 function form(){return Object.fromEntries(keys.map(k=>[k,v(k)]))}
 function product(){return {...form(),english,pics,link:sourceLink,sizes:v('sizes').split(/[,，、\s]+/).filter(Boolean)}}
 async function calc(){
- let x=form();try{let r=await api('price',{x});if(['price','currency','override','grams','margin','L','W','H','mxLocal',...rates].some(k=>v(k)!==x[k]))return;basePrice=r.amount;updatePrices();$('quote').style.color=+r.profit<0?'#b6372a':'';set('quote',(+r.profit<0?'注意 · 预计亏损\n':'')+'目标零售价 '+x.currency+' '+r.amount+'　·　建议零售价 '+r.suggested+'\n试算毛利 '+r.profit+'　 /　'+r.margin+'%\n'+(x.currency==='MXN'?'国内配送 ¥'+r.domesticCny+'（MX$'+r.domestic+'）\n跨境段 MX$'+r.cross+' · '+(x.mxLocal?'本地段 MX$'+r.local:'未计本地段，请填写')+'\n物流合计 MX$':'预估物流 ¥')+r.freight+' · 计费重 '+r.billable+' g')}catch(e){basePrice='';updatePrices();set('quote',e.message)}
+ let x=form();try{let r=await api('price',{x});if(['price','currency','override','grams','margin','L','W','H','mxLocal',...rates].some(k=>v(k)!==x[k]))return;basePrice=r.amount;updatePrices();$('quote').style.color=+r.profit<0?'#b6372a':'';set('quote',(+r.profit<0?'注意 · 预计亏损\n':'')+'目标零售价 '+x.currency+' '+r.amount+'　·　建议零售价 '+r.suggested+'\n试算毛利 '+r.profit+'　 /　'+r.margin+'%\n'+(x.currency==='MXN'?'国内配送 ¥'+r.domesticCny+'（MX$'+r.domestic+'）\n跨境段 MX$'+r.cross+' · '+(x.mxLocal?'本地段 MX$'+r.local:'未计本地段，请填写')+'\n物流合计 MX$':'预估物流 ¥')+r.freight+' · 计费重 '+r.billable+' g')}catch(e){basePrice='';updatePrices();set('quote',!x.price?'填写采购价后自动试算零售价和毛利':e.message)}
 }
 for(let k of ['price','grams','margin','override','L','W','H','mxLocal',...rates])$(k).oninput=()=>{clearTimeout(timer);timer=setTimeout(calc,250)}
 function clearAttrs(){for(let k of ['L','W','H','chart','color','size','category'])mark($(k),false);attributesList=[];refreshLists();dimRequired=chartRequired=false;$('optionalProps').replaceChildren();$('extra').hidden=true;set('chartLabel','厂家尺码表');schema='';props=[];$('properties').replaceChildren();opts('color',{});opts('size',{});set('rule','');$('chart').value=''}
-function clearStore(){loadedShop='';$('retryShop').hidden=true;cats={};$('categories').replaceChildren();$('category').value='';opts('warehouse',{});clearAttrs();$('mode').selectedIndex=0;$('brand').value='无品牌'}
+function clearStore(){showPending();loadedShop='';$('retryShop').hidden=true;cats={};$('categories').replaceChildren();$('category').value='';opts('warehouse',{});clearAttrs();$('mode').selectedIndex=0;$('brand').value='无品牌'}
 function auth(){return {shop:v('shop'),currency:v('currency')}}
 $('currency').onchange=()=>{$('shop').value='';clearStore();defaults();set('status','币种已切换，请重新选店并核对文案语言。')}
 $('category').oninput=()=>{clearAttrs();let cat=v('category').split(' · ').at(-1);if(Object.hasOwn(cats,cat))$('load').click()}
@@ -235,6 +343,7 @@ $('shop').onchange=async()=>{
  try{await loadStore()}finally{lockMarket(false);$('loading').hidden=true}
 }
 async function loadStore(){
+ showPending()
  const s=shops.find(a=>a.id===v('shop')),same=!!s&&loadedShop===s.id
  const oldWarehouse=v('warehouse'),oldCat=v('category').split(' · ').at(-1),oldMarket=v('currency')
  if(!same)clearStore()
@@ -322,10 +431,10 @@ async function read(f){
 }
 const squarePics=new Set()
 function squares(images){return images.flatMap((p,i)=>squarePics.has(p)?[i]:[])}
-async function preview(p){
+async function preview(p,maxEdge=1024){
  let im=new Image();im.src=p;await im.decode()
  if(im.naturalWidth===im.naturalHeight)squarePics.add(p)
- let c=document.createElement('canvas'),s=Math.min(1,1024/Math.max(im.width,im.height))
+ let c=document.createElement('canvas'),s=Math.min(1,(typeof maxEdge==="number"&&maxEdge>100?maxEdge:1024)/Math.max(im.width,im.height))
  c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s))
  let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height)
  return c.toDataURL('image/jpeg',.9)
@@ -379,7 +488,7 @@ function titleLength(){
  const n=Array.from(v('title')).length,limit=v('currency')==='MXN'?300:255
  set('titleCount',n+' 字符 · 需 155–'+limit)
  const valid=n>=155&&n<=limit
- $('titleCount').style.color=valid?'#156553':'#ad4d24'
+ $('titleCount').style.color=!n?'#607189':valid?'#346970':'#ad4d24'
  return valid
 }
 $('title').oninput=titleLength
@@ -452,7 +561,7 @@ async function generate(){
  let photos=[]
  for(let p of pool)photos.push(await preview(p))
  let r
- try{r=await api('generate',{photos,x:form(),cats,squares:squares(pool)})}
+ try{r=await api('generate',{photos,x:form(),facts:supplierFacts,cats,squares:squares(pool)})}
  catch(e){set('status','AI 处理失败，已保留候选原图，请点击「AI 筛图并填写」重试。');throw e}
  const sizePhotos=(r.sizePages||[]).map(i=>photos[i]).filter(Boolean)
  specPics=(r.specPages||[]).map(i=>pool[i])
@@ -466,7 +575,7 @@ async function generate(){
  if(!pics.length){set('status',note+'没有合格图片，请补充素材。');return}
  if(!r.ids.length){
   const clean=await Promise.all(pics.map(preview))
-  r=await api('generate',{photos:clean,x:form(),cats,squares:squares(pics)})
+  r=await api('generate',{photos:clean,x:form(),facts:supplierFacts,cats,squares:squares(pics)})
   if(!r.ids.length){pics=[];render();set('status','请补充清晰的商品图');return}
   pics=r.ids.map(i=>pics[i]);render()
  }
@@ -483,7 +592,23 @@ async function generate(){
  if(!titleLength())set('status',$('status').textContent+' 标题长度不足或超限，请点「AI 优化标题」或手动修改。')
 }
 task('ai',generate)
+let supply=null,sourceColors={}
+function showSource(x){
+ supply=x.supply||null;sourceColors=x.sourceColors||{}
+ $('sourceData').hidden=!supply;$('sourcePics').replaceChildren()
+ if(!supply)return
+ const notes=[x.facts?.['报价说明'],supply.inventory.length?'网页显示的库存，仅供核对，不覆盖上架数量。':'页面没有可核对的分规格库存。']
+ for(const [color,size,n] of supply.inventory)notes.push(color+' · '+size+' 码 · 库存 '+n)
+ if(supply.minimum)notes.unshift('拿货数量 '+supply.qty+' · 最低起订 '+supply.minimum)
+ set('sourceSummary',notes.join('\n'))
+ for(const [name,url] of Object.entries(sourceColors)){
+  const btn=document.createElement('button'),img=new Image()
+  img.src=url;btn.append(img,name);btn.onclick=()=>{$('big').src=url;$('zoom').showModal()}
+  $('sourcePics').append(btn)
+ }
+}
 function populate(x){
+ showSource(x)
  details=x.details||[];colorPics=x.colorPics||{};mediaPool=[...new Set([...details,...Object.values(colorPics)])];set('mediaMessage','')
  english=x.english||{};supplierFacts=x.facts||{};packEvidence=x.evidence||[];specPics=[];squarePics.clear();resetGrid();lastMarket=x.currency||v("currency");localColors=x.localColors||{};localSizes=x.localSizes||{};edits=x.edits||{}
  clearAttrs();$('feed').value='';$('mode').selectedIndex=0
@@ -492,18 +617,90 @@ function populate(x){
  showTariff();pool=[...new Set(x.pics)];pics=pool.slice(0,9);render();showMedia();calc();grid()
  set('status','已载入图片，未经 AI 检查时请自行核对中文、水印和清晰度。')
 }
-let packResolve=null
-function requestDownload(link){
- return new Promise(resolve=>{packResolve=resolve;chrome.webview.postMessage('packs:'+link)})
+function readWindow(i,command){
+ need(!pendingViews.has(i),'该平台仍在等待验证')
+ return new Promise((resolve,reject)=>{
+  let finish
+  const result=new Promise(ok=>finish=ok)
+  function pause(){
+   if(runningBatch)reject(Object.assign(Error('等待登录或补全规格'),{waiting:result}))
+  }
+  const timeout=setTimeout(pause,i===4?34000:16000)
+  pendingViews.set(i,{finish,pause})
+  result.then(value=>{clearTimeout(timeout);resolve(value)})
+  chrome.webview.postMessage(command)
+ })
 }
 $('supplierLogin').onclick=()=>chrome.webview.postMessage('packs:login')
 $('openPacks').onclick=()=>chrome.webview.postMessage('packs:open')
 task('fetch',()=>importLink(v('link')))
-async function importLink(raw){
- const link=raw.split(/[?#]/)[0].replace(/\/$/,'').replace(/^http:/,'https:')
- need(/^https:\/\/[a-zA-Z0-9-]+\.sooxie\.com\/detail\/\d+$/.test(link),'请粘贴幸福街商家商品详情页网址')
+const marketplaces=['1688','淘宝','天猫','拼多多']
+$('checkSites').onclick=()=>chrome.webview.postMessage('market:check')
+$('marketMenu').onclick=()=>{$('config').showModal();$('markets').scrollIntoView();syncAI().catch(e=>set('message',e.message))}
+marketplaces.forEach((site,i)=>$('login'+i).onclick=()=>chrome.webview.postMessage('market:'+i+'|login'))
+async function marketImport(site,link,resumed){
+ const qty=site==='1688'?(batchQuantities.get(link)||Number(v('buyCount'))):1
+ need(Number.isSafeInteger(qty)&&qty>=1,'请输入有效的 1688 拿货数量')
+ const i=marketplaces.indexOf(site)
+ const raw=resumed??await readWindow(i,'market:'+i+'|'+link)
+ need(raw.startsWith('{'),site+({busy:' · 请先关闭其他平台登录窗口',cancel:' · 已跳过',network:' · 窗口初始化失败'}[raw]||' · 请检查商品地址'))
+ const item=await api('marketSource',{link,page:JSON.parse(raw),qty})
+ const images=[],converted=new Map()
+ for(const p of item.pics){
+  try{
+   const im=new Image();im.src=p;await im.decode()
+   if(Math.min(im.width,im.height)<300)continue
+   const original=/^data:image\/(jpeg|png);/.test(p)?p:await preview(p,3000)
+   converted.set(p,original)
+   if(!images.includes(original))images.push(original)
+  }catch{}
+ }
+ need(images.length,'未读取到清晰商品图片，请检查页面或改用本地文件夹')
+ item.sourceColors=Object.fromEntries(Object.entries(item.swatches||{}).map(([k,i])=>[k,converted.get(item.pics[i])]).filter(([k,v])=>v))
+ item.pics=images
+ try{item.pack=await api('marketPack',{link,pics:images,model:item.model})}catch{item.pack='图包保存失败'}
+ return item
+}
+function productLink(raw){
+ let u
+ try{u=new URL(raw.trim())}catch{throw Error('请复制完整商品详情链接')}
+ need(['https:','http:'].includes(u.protocol)&&!u.port&&!u.username&&!u.password,'请使用公开的商品详情页')
+ const host=u.hostname,path=u.pathname.replace(/\/$/,'')
+ let m=path.match(/^\/detail\/(\d+)$/)
+ if(m&&/^[a-z0-9-]+\.sooxie\.com$/.test(host))return [m[1],'https://'+host+path,'幸福街']
+ const ids=u.searchParams.getAll('uid')
+ if(/^(www\.)?huomancang\.com$/.test(host)&&path==='/store/goods.html'&&ids.length===1&&/^\d{1,24}$/.test(ids[0]))
+  return ['01'+ids[0],'https://www.huomancang.com/store/goods.html?uid='+ids[0],'货满仓']
+ m=path.match(/^\/products\/(\d{1,20})$/)
+ if(m&&/^(www\.)?qihangkids\.com$/.test(host))return ['02'+m[1],'https://www.qihangkids.com'+path+'/','启航童鞋']
+ m=path.match(/^\/offer\/(\d{1,24})\.html$/)
+ if(m&&['detail.1688.com','m.1688.com'].includes(host))return ['03'+m[1],'https://detail.1688.com'+path,'1688']
+ const pdd=['mobile.yangkeduo.com','yangkeduo.com','mobile.pinduoduo.com'].includes(host)&&path==='/goods.html'
+ const tb=['item.taobao.com','h5.m.taobao.com','m.taobao.com'].includes(host)&&['/item.htm','/awp/core/detail.htm','/detail.htm'].includes(path)
+ const tm=['detail.tmall.com','detail.m.tmall.com','detail.tmall.hk'].includes(host)&&path==='/item.htm'
+ const productIds=u.searchParams.getAll(pdd?'goods_id':'id')
+ if((pdd||tb||tm)&&productIds.length===1&&/^\d{1,24}$/.test(productIds[0])){
+  const id=productIds[0]
+  if(pdd)return ['06'+id,'https://mobile.yangkeduo.com/goods.html?goods_id='+id,'拼多多']
+  if(tm)return ['05'+id,'https://detail.tmall.com/item.htm?id='+id,'天猫']
+  return ['04'+id,'https://item.taobao.com/item.htm?id='+id,'淘宝']
+ }
+ throw Error('请复制商品详情页完整链接，暂不支持分享口令和短链接')
+}
+async function importLink(raw,resumed){
+ const [pid,link,site]=productLink(raw)
+ if(site!=='幸福街'){
+  set('packInfo','正在读取'+site+'商品资料和图片…')
+  const item=marketplaces.includes(site)?await marketImport(site,link,resumed):await api('source',{link})
+  need(item.pid===pid,'来源商品编号不匹配')
+  populate(item)
+  set('packInfo',site+' · '+item.pics.length+' 张网页图 · '+item.pack+(item.price?'':' · '+(item.facts['报价说明']||'无公开人民币报价')+' 请填写人民币采购价。'))
+  if(marketplaces.includes(site))set('packInfo',site+' · '+item.pics.length+' 张网页图 · '+item.pack+' · 页面报价 '+item.facts['报价说明']+(item.price?' · 请核实采购价':' · 请手填人民币采购价')+(item.sizes.length?'':' · 请补充尺码'))
+  return generate()
+ }
  set('packInfo','正在下载幸福街原包…')
- const result=await requestDownload(link)
+ const result=resumed??await readWindow(4,'packs:'+link)
+ if(runningBatch&&['cancel','busy'].includes(result))throw Error('幸福街下载中止，可单独重试')
  const original=/^\d+_幸福街原包_[\d_]+\.(zip|rar|7z)$/.test(result)?result:''
  set('packInfo',original?'正在读取图包…':'正在核对已保存的图包…')
  let x=await api('source',{link,original})
@@ -529,15 +726,15 @@ function batchInput(text){
  const links=new Map()
  for(const line of text.split(/\r?\n/)){
   if(!line.trim())continue
-  const match=line.trim().match(/^https?:\/\/([a-zA-Z0-9-]+)\.sooxie\.com\/detail\/(\d+)\/?(?:[?#].*)?$/i)
-  need(match,'请检查链接：'+line.slice(0,90))
-  if(!links.has(match[2]))links.set(match[2],'https://'+match[1]+'.sooxie.com/detail/'+match[2])
+  let entry
+  try{entry=productLink(line)}catch(e){throw Error('第 '+(text.split(/\r?\n/).indexOf(line)+1)+' 行：'+e.message)}
+  if(!links.has(entry[0]))links.set(entry[0],entry[1])
  }
- need(links.size,'请粘贴幸福街商品详情链接，每行一条')
+ need(links.size,'请粘贴商品详情链接，每行一条')
  return [...links]
 }
 function batchSnapshot(){
- return {...form(),english,pics,details,colorPics,link:sourceLink,localColors,localSizes,warehouse:v('warehouse'),color:v('color'),size:v('size'),facts:supplierFacts,
+ return {...form(),supply,sourceColors,english,pics,details,colorPics,link:sourceLink,localColors,localSizes,warehouse:v('warehouse'),color:v('color'),size:v('size'),facts:supplierFacts,
   savedProps:Object.fromEntries(props.map(([k,t])=>[k,{value:t.value,origin:t.dataset.origin||''}]))}
 }
 async function openBatch(pid,shop){
@@ -565,7 +762,7 @@ async function openBatch(pid,shop){
  set('status','已打开本机批量草稿 '+pid+'，请核对资料和默认库存。')
  $('mediaPanel').scrollIntoView({block:'center'})
 }
-function batchRow(pid,shop){
+function batchRow(pid,shop,link){
  const row=document.createElement('div'),msg=document.createElement('span'),btn=document.createElement('button')
  row.className='row';row.style.cssText='padding:6px 0;border-top:1px solid #dce3df;height:auto'
  msg.className='grow';msg.style.whiteSpace='pre-wrap';btn.textContent='打开检查';btn.disabled=true
@@ -573,10 +770,20 @@ function batchRow(pid,shop){
   $('loading').hidden=false
   try{await openBatch(pid,shop)}catch(e){set('status',e.message)}finally{$('loading').hidden=true}
  }
- row.append(pid,msg,btn);$('batchRows').append(row)
- return (text,available=false)=>{msg.textContent=text;btn.disabled=!available}
+ const retry=document.createElement('button')
+ retry.textContent='单款重试';retry.hidden=true;retry.title='重新采集并生成本机草稿，可能产生 AI 费用'
+ retry.onclick=async()=>{
+  try{
+   need(shop===v('shop'),'请切回原店铺')
+   $('loading').hidden=false
+   await startJobs([[pid,link]],false,true)
+   row.remove()
+  }catch(e){set('status',e.message)}finally{$('loading').hidden=true}
+ }
+ row.append(pid,msg,retry,btn);$('batchRows').append(row)
+ return (text,available=false,again=false)=>{retry.hidden=!again||!link;msg.textContent=text;btn.disabled=!available}
 }
-$('batchStop').onclick=()=>{batchStopping=true;set('busyText','正在停止，等待当前请求完成…')}
+$('batchStop').onclick=()=>{batchStopping=true;if(pendingViews.size)chrome.webview.postMessage('market:stop');set('busyText','正在停止，等待当前请求完成…')}
 task('batchHistory',async()=>{
  const shop=v('shop');need(shop,'请先选店')
  const items=await api('batchList',{shop})
@@ -584,45 +791,92 @@ task('batchHistory',async()=>{
  for(const item of items)batchRow(item.id,shop)(item.updated+' · 本机草稿',true)
  set('batchReport','本店共 '+items.length+' 份本机批量草稿')
 })
+function remaining(shop){
+ try{return JSON.parse(localStorage.getItem('pending-'+shop)||'{}')}catch{return {}}
+}
+function noteJobs(shop,items){
+ const obj=remaining(shop)
+ for(const [pid,url] of items)if(url)obj[pid]={url,qty:batchQuantities.get(url)||Number(v('buyCount'))};else delete obj[pid]
+ localStorage.setItem('pending-'+shop,JSON.stringify(obj))
+ showPending()
+}
+function showPending(){
+ const n=Object.keys(remaining(v('shop'))).length
+ $('clearPending').hidden=$('resumeJobs').hidden=!n
+ set('resumeJobs','继续未完成 · '+n)
+ set('pendingHint',n?' · '+n+' 款未完成':'')
+}
 async function processBatch(items,store,shop,run=importLink,save=batchSnapshot,send=submitItem){
  let ready=0,sent=0,failed=0
- const rows=items.map(([pid])=>batchRow(pid,shop))
- for(let i=0;i<items.length;i++)rows[i]('排队中')
- for(let i=0;i<items.length;i++){
-  if(batchStopping){for(let j=i;j<items.length;j++)rows[j]('未开始');break}
-  const [pid,link]=items[i]
+ const jobs=items.map(([pid,link])=>({pid,link,site:productLink(link)[2],row:batchRow(pid,shop,link)}))
+ for(const j of jobs)j.row('排队中')
+ noteJobs(shop,items)
+ while(jobs.length&&!batchStopping){
+  const blocked=new Set(jobs.filter(j=>j.wait).map(j=>j.site))
+  const index=jobs.findIndex(j=>!j.wait&&(!blocked.has(j.site)||j.result!==undefined))
+  if(index<0){
+   set('busyText','等待平台验证或读取规格 · '+[...blocked].join('、')+' · 完成后自动继续')
+   await Promise.race(jobs.map(j=>j.wait).filter(Boolean))
+   continue
+  }
+  const j=jobs.splice(index,1)[0],{pid,link,row,site}=j
   let saved=false
-  set('busyText','批量处理 '+(i+1)+' / '+items.length+' · '+pid)
+  set('busyText',site+' · '+pid+' · 剩余 '+(jobs.length+1)+' 款'+(blocked.size?' · '+[...blocked].join('、')+' 待验证':''))
   try{
    need(shop===v('shop'),'店铺已改变')
-   await run(link)
+   await run(link,j.result)
+   if(run===importLink)need(pics.length&&v('title'),'图片或文案不完整，请补充后重试')
    need(shop===v('shop')&&pid===v('pid'),'店铺或商品编号已改变')
    await grid();await calc()
    const data=save()
    await api('batchSave',{pid,shop,data});saved=true;ready++
+   noteJobs(shop,[[pid,null]])
    const info=data.model+' · '+data.currency+' '+(basePrice||'待试算')+' · '
    if(store&&!batchStopping){
+    need(data.price,'缺少人民币采购价，请打开检查后填写')
     $('mode').value='AS_DRAFT'
     const result=await send(true)
-    sent++;rows[i](info+result,true)
-   }else rows[i](info+'已存本机，待检查',true)
-  }catch(e){failed++;rows[i]((saved?'已存本机 · ':'')+e.message,saved)}
+    sent++;row(info+result,true)
+   }else row(info+'已存本机，待检查',true)
+  }catch(e){
+   if(e.waiting){
+    row(site+' · '+e.message)
+    j.wait=e.waiting.then(result=>{j.result=result;j.wait=null})
+    jobs.unshift(j)
+   }else{failed++;row((saved?'已存本机 · ':'')+e.message,saved,!saved)}
+  }
  }
+ for(const j of jobs)j.row('未完成',false,true)
  const report=(batchStopping?'已停止':'处理完成')+' · 本机保存 '+ready+' 款 · 店铺草稿 '+sent+' 款 · 需处理 '+failed+' 款'
  set('batchReport',report);set('status',report)
  return {ready,sent,failed}
 }
-task('batchStart',async()=>{
- const items=batchInput(v('batchLinks')),shop=v('shop')
- need(shop&&Object.keys(cats).length,'请先加载授权店铺和可售类目')
- const store=v('batchMode')==='store'
+async function startJobs(items,store,append=false,restore=false){
+ const shop=v('shop')
+ need(items.length&&shop&&Object.keys(cats).length,'请先加载授权店铺和可售类目')
  if(store)need(v('warehouse'),'请先选择发货仓')
  await currentAI()
- batchStopping=false;$('batchRows').replaceChildren();$('batchStop').hidden=false
+ const pending=remaining(shop)
+ batchQuantities.clear()
+ for(const [pid,url] of items)if(productLink(url)[2]==='1688'){
+  const qty=restore&&pending[pid]?.qty||Number(v('buyCount'))
+  need(Number.isSafeInteger(qty)&&qty>=1,'请在采集设置中填写拿货数量')
+  batchQuantities.set(url,qty)
+ }
+ batchStopping=false;runningBatch=true
+ if(!append)$('batchRows').replaceChildren()
+ $('batchStop').hidden=false
  try{await processBatch(items,store,shop)}
- finally{$('batchStop').hidden=true;set('busyText','正在处理…');$('batchBox').scrollIntoView({block:'center'})}
-})
-task('save',async()=>{need(pics.length,'请选择图片');if(confirm('保存当前商品并替换上次本机草稿？'))set('status',await api('draft',{data:{...form(),english,pics,details,colorPics,link:sourceLink,localColors,localSizes,edits:Object.fromEntries(rowList.map(([k])=>[k,{price:edits[k].price}]))}}))})
+ finally{batchQuantities.clear();runningBatch=false;$('batchStop').hidden=true;set('busyText','正在处理…');$('batchBox').scrollIntoView({block:'center'})}
+}
+task('batchStart',()=>startJobs(batchInput(v('batchLinks')),v('batchMode')==='store'))
+$('clearPending').onclick=()=>{
+ if(confirm('清空当前店铺的未完成链接？已保存的草稿会保留。')){
+  localStorage.removeItem('pending-'+v('shop'));showPending()
+ }
+}
+task('resumeJobs',()=>startJobs(batchInput(Object.values(remaining(v('shop'))).map(j=>j.url||j).join('\n')),false,false,true))
+task('save',async()=>{need(pics.length,'请选择图片');if(confirm('保存当前商品并替换上次本机草稿？'))set('status',await api('draft',{data:{...form(),supply,sourceColors,facts:supplierFacts,english,pics,details,colorPics,link:sourceLink,localColors,localSizes,edits:Object.fromEntries(rowList.map(([k])=>[k,{price:edits[k].price}]))}}))})
 function adaptDraft(x){
  if(!v('shop')||x.currency===v('currency'))return x
  const local={...x,currency:v('currency'),override:'',edits:{},localColors:{},localSizes:{},category:''}
@@ -977,6 +1231,10 @@ async function smoke(){
   let tiles=$('strip').children;need(tiles.length===9&&tiles[0].offsetTop===tiles[1].offsetTop)
   tiles[0].ondrop({preventDefault(){},dataTransfer:{getData:()=>'1'}});need(pics[0]==='flower.png?2')
   await api('draft',{data:{pics,model:v('model')}});need((await api('restore')).model==='C82')
+  const markets=batchInput('https://detail.1688.com/offer/123.html?from=1\nhttps://item.taobao.com/item.htm?id=123\nhttps://detail.tmall.com/item.htm?id=123\nhttps://mobile.yangkeduo.com/goods.html?goods_id=123')
+  need(markets.map(j=>j[0]).join(',')==='03123,04123,05123,06123')
+  const mixed=batchInput('https://www.huomancang.com/store/goods.html?uid=339067535490023424&from=test\nhttps://www.qihangkids.com/products/601/\nhttps://a.sooxie.com/detail/601\nhttps://huomancang.com/store/goods.html?uid=339067535490023424')
+  need(mixed.length===3&&mixed[0][0]==='01339067535490023424'&&mixed[1][0]==='02601'&&mixed[2][0]==='601')
   const jobs=batchInput('https://a.sooxie.com/detail/111?src=1\nhttps://a.sooxie.com/detail/111\nhttps://a.sooxie.com/detail/222\nhttps://a.sooxie.com/detail/333')
   need(jobs.length===3)
   $('shop').value='mock';$('mxLocal').value='25'
@@ -996,6 +1254,23 @@ async function smoke(){
   await openBatch('333','mock');need(v('model')==='T333'&&v('mxLocal')==='25')
   const run3=await processBatch(jobs,true,'mock',async link=>{await fakeImport(link);batchStopping=true},batchSnapshot,fakeSend)
   need(run3.ready===1&&!run3.sent&&posted===2)
+  batchStopping=false
+  const flow=[],mixedQueue=[markets[0],['03456','https://detail.1688.com/offer/456.html'],markets[1]]
+  let unlock
+  const held=new Promise(done=>unlock=done)
+  const simulated=async(link,raw)=>{
+   const [pid]=productLink(link)
+   flow.push(pid)
+   if(pid==='03123'&&!raw)throw Object.assign(Error('模拟验证'),{waiting:held})
+   if(pid==='04123')unlock('ok')
+   populate({pid,model:'T'+pid,price:40,pics:['flower.png'],link})
+  }
+  const resumed=await processBatch(mixedQueue,false,'mock',simulated,batchSnapshot,fakeSend)
+  need(resumed.ready===3&&flow.join(',')==='03123,04123,03123,03456'&&posted===2,'跨平台恢复顺序')
+  need(remaining('mock')['222']&&!remaining('other')['222']&&!remaining('mock')['03123'],'重试隔离')
+  siteState(1,'verify');need($('login1').textContent.includes('需验证'))
+  showSource({supply:{inventory:[['黑','39',0]]},facts:{'报价说明':'到手价'},sourceColors:{黑:'flower.png'}})
+  need($('sourceSummary').textContent.includes('库存 0')&&$('sourcePics').children.length===1)
   chrome.webview.postMessage('passed')
  }catch(e){await report('testFailure',{trace:String(e.stack)});chrome.webview.postMessage('failed')}
 }
