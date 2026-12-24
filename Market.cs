@@ -78,7 +78,7 @@ partial class Yuzuha {
   State(i,"checking");
   var c=new WebView2{Width=1230,Height=850};
   try{
-   var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"FloraShoes",i==4?"SupplierView":"Market"+i),i==4?new CoreWebView2EnvironmentOptions("--no-proxy-server"):null);
+   var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"FloraShoes",i==4?"SupplierView":"Market"+i),ProxyOptions(i==4));
    if(IsDisposed||epochs[i]!=epoch)return;
    IntPtr handle=c.Handle;
    await c.EnsureCoreWebView2Async(env);
@@ -165,7 +165,7 @@ partial class Yuzuha {
   w.Show(this);
   try{
    if(!reuse){
-    var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"FloraShoes","Market"+site));
+    var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"FloraShoes","Market"+site),ProxyOptions());
     if(w.IsDisposed||closed)return;
     await web.EnsureCoreWebView2Async(env);
    }

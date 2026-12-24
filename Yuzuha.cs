@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows.Forms;
 using System.Diagnostics;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
 [assembly: System.Reflection.AssemblyTitle("Yuzuha")]
@@ -15,7 +16,51 @@ partial class Yuzuha:Form {
  [STAThread] static int Main(string[] args){
   Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
   SetProcessDPIAware();Application.EnableVisualStyles();
-  Application.Run(new Yuzuha(args.Length>0 && args[0]=="--test"));return Environment.ExitCode;
+  bool offline=args.Length>0&&args[0]=="--test";
+  try{
+   if(!Environment.Is64BitOperatingSystem)throw new Exception("需要 64 位 Windows。");
+   foreach(string path in new[]{"VERSION","Microsoft.Web.WebView2.Core.dll","Microsoft.Web.WebView2.WinForms.dll","WebView2Loader.dll","app/python.exe","app/python312.dll","app/python312.zip","app/flower.ico","app/service.py","app/packs.py","app/suppliers.py","app/market.js","app/network.py","app/maintenance.py","app/studio.html"})
+    if(!File.Exists(path))throw new Exception("缺少 "+path+"，请完整解压下载包。");
+   RunWindow(offline);
+  }catch(Exception ex){if(!offline)MessageBox.Show("启动自检失败，请检查完整解压和 WebView2 运行环境。\n"+ex.Message,"Yuzuha");return 2;}
+  return Environment.ExitCode;
+ }
+ [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+ static void RunWindow(bool offline){
+  CoreWebView2Environment.GetAvailableBrowserVersionString();
+  Application.Run(new Yuzuha(offline));
+ }
+ CoreWebView2EnvironmentOptions ProxyOptions(bool supplierSite=false){
+  if(test)return null;
+  var file=Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"FloraShoes","network.txt");
+  var value=File.Exists(file)?File.ReadAllText(file).Trim():"auto";
+  if(value=="direct"||(supplierSite&&value=="auto"))return new CoreWebView2EnvironmentOptions("--no-proxy-server");
+  if(Regex.IsMatch(value,@"^http://[a-zA-Z0-9.-]+:\d{1,5}$"))return new CoreWebView2EnvironmentOptions("--proxy-server="+value);
+  return null;
+ }
+ bool maintaining;
+ async void Maintenance(string action){
+  if(test||maintaining||!Regex.IsMatch(action,@"^(check|diagnose|prepare \d{1,5}\.\d{1,5}\.\d{1,5})$"))return;
+  maintaining=true;
+  try{
+   var start=new ProcessStartInfo(Path.GetFullPath("app/python.exe"),"-B -X utf8 app/maintenance.py "+action){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
+   using(var p=Process.Start(start)){
+    string result=(await p.StandardOutput.ReadToEndAsync()).Trim();
+    if(IsDisposed)return;
+    if(!result.StartsWith("{"))throw new Exception();
+    if(action.StartsWith("prepare ")){
+     var m=Regex.Match(result,"^\\{\"stage\": \"(\\.yuzuha-[a-z0-9_]+)\"\\}$");
+     if(m.Success){
+      string folder=Path.GetFullPath(Path.Combine(m.Groups[1].Value,"runner"));
+      Process.Start(new ProcessStartInfo(Path.Combine(folder,"python.exe"),"-B -X utf8 maintenance.py install"){WorkingDirectory=folder,CreateNoWindow=true,UseShellExecute=false});
+      Close();return;
+     }
+    }
+    Notify("maint:"+result);
+   }
+  }catch{Notify("maint:{\"error\":\"检查失败，请确认程序完整解压且目录可写\"}");}
+  finally{maintaining=false;}
+
  }
  Yuzuha(bool testing){
   test=testing;Text="Yuzuha";Icon=new System.Drawing.Icon("app/flower.ico");
@@ -38,6 +83,9 @@ partial class Yuzuha:Form {
     core.WebMessageReceived+=async(s,e)=>{
      if(e.Source!=page)return;
      string json=e.WebMessageAsJson;
+     if(!test && json.StartsWith("\"maint:")){
+      Maintenance(e.TryGetWebMessageAsString().Substring(6));return;
+     }
      if(!test && json.StartsWith("\"market:")){
       string command=e.TryGetWebMessageAsString().Substring(7);
       if(command=="check")CheckSites();
@@ -67,7 +115,7 @@ partial class Yuzuha:Form {
     if(!test)core.DOMContentLoaded+=(o,a)=>CheckSites();
     core.Navigate(page);
     if(test){await System.Threading.Tasks.Task.Delay(1100);if(!IsDisposed)await core.ExecuteScriptAsync("smoke()");}
-   }catch(Exception ex){if(!test)MessageBox.Show(ex.Message,Text);Close();}
+   }catch(Exception ex){if(!test)MessageBox.Show("启动失败，请检查 WebView2、目录权限及运行文件。\n"+ex.Message,Text);Close();}
   };
  }
  Form supplier;
@@ -103,7 +151,7 @@ partial class Yuzuha:Form {
   };
   timer.Tick+=delegate{if(downloading)finish("timeout");else show("未能自动下载，请核对登录状态或点网页的「数据下载」。");};
   try{
-   var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"FloraShoes","SupplierView"),new CoreWebView2EnvironmentOptions("--no-proxy-server"));
+   var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"FloraShoes","SupplierView"),ProxyOptions(true));
    IntPtr windowHandle=w.Handle,viewHandle=browser.Handle;
    await browser.EnsureCoreWebView2Async(env);
    var b=browser.CoreWebView2;b.Settings.IsWebMessageEnabled=false;

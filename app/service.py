@@ -11,12 +11,10 @@ ONLINE='--test' not in sys.argv
 if not ONLINE:HOME=HOME/'OfflineTest'
 def need(test,msg):
  if not test:raise ValueError(msg)
-class NoRedirect(web.HTTPRedirectHandler):
- def redirect_request(self,*args):return None
+import network
 def get(u,data=None,h=None,limit=12000000):
- need(ONLINE,'当前离线。联网功能请从“联网使用”入口启动。')
- with web.build_opener(NoRedirect()).open(web.Request(u,data,h or {}),timeout=55) as r:
-  b=r.read(limit+1);need(len(b)<=limit,'文件过大');return b
+ need(ONLINE,'离线测试禁止外部请求')
+ return network.request(u,data,h,limit)
 def image(b):
  fmt='jpeg' if b.startswith(b'\xff\xd8\xff') else 'png' if b.startswith(b'\x89PNG\r\n\x1a\n') else ''
  need(fmt and len(b)<=10000000,'请使用 10MB 内的 JPG 或 PNG')
@@ -49,9 +47,11 @@ def supplier_bytes(link,referer=None):
   need(re.fullmatch(page,link) or (info and info[2]==link),'商品网址格式错误')
  limit=10000000 if referer else 12000000
  curl=Path(os.environ.get('SystemRoot','C:/Windows'))/'System32'/'curl.exe'
- if not curl.is_file():
+ proxy=network.curl_args(link)
+ if not curl.is_file() or proxy is None:
   return get(link,h={'Referer':referer} if referer else {},limit=limit)
  args=[str(curl),'--disable','--silent','--globoff','--proto','=https','--connect-timeout','7','--max-time','16','--max-filesize',str(limit),'--write-out','%{http_code}']
+ args.extend(proxy)
  if referer:args.extend(['--referer',referer])
  for attempt in range(2):
   try:
@@ -70,7 +70,7 @@ def supplier_bytes(link,referer=None):
   if code:
    raise ValueError({6:'无法解析货源网站域名',7:'无法连接货源网站',28:'下载超时，请稍后重试',35:'HTTPS 连接中断，请检查网络后重试',60:'网站证书验证失败',63:'文件超过大小限制'}.get(code,'下载失败，网络错误 '+str(code)))
   if status.startswith(b'3'):raise ValueError('链接发生跳转，请复制商家商品详情页的最终网址')
-  raise ValueError('网站返回 HTTP '+status.decode('ascii','replace'))
+  raise ValueError('网站返回 HTTP '+status.decode('ascii','replace')+' · '+network.http(int(status) if status.isdigit() else 0))
  
 def external_source(info,limit,market=None):
  import packs
@@ -224,6 +224,8 @@ def exchange(c,code=None):
  endpoint='https://auth.tiktok-shops.com/api/v2/token/'+('refresh' if refresh else 'get')
  try:
   response=json.loads(get(endpoint+'?'+url.urlencode(params)))
+ except urllib.error.HTTPError as e:raise ValueError('TikTok 授权 HTTP '+str(e.code)+' · '+network.http(e.code)) from None
+ except (TimeoutError,urllib.error.URLError,ConnectionError) as e:raise ValueError('TikTok 授权 · '+network.message(e)) from None
  except Exception:raise ValueError('无法连接 TikTok 授权服务，请检查网络后重试') from None
  need(response.get('code')==0,'TikTok 授权失败，请核对应用密钥并重新授权获取新链接')
  data=response.get('data') or {}
@@ -278,8 +280,8 @@ def ai_settings(d):
    r=json.loads(get(base+'/models',h={'Authorization':'Bearer '+token}))
    need(any(a.get('id')==model for a in r['data']),name+' 认证成功，但模型列表没有 '+model)
   except urllib.error.HTTPError as e:
-   raise ValueError(name+' · HTTP '+str(e.code)+' '+{401:'密钥无效，请核对所选平台',403:'没有模型列表权限',429:'请求受限，请稍后重试'}.get(e.code,'连接失败')) from None
-  except (TimeoutError,urllib.error.URLError,ConnectionError):raise ValueError(name+' 连接失败，请检查网络')
+   raise ValueError(name+' · '+network.ai_error(e)) from None
+  except (TimeoutError,urllib.error.URLError,ConnectionError) as e:raise ValueError(name+' · '+network.message(e)) from None
   return name+' 认证成功 · 可见 '+model+'（未测试生成）'
  need(d['op']=='aiSave','操作无效')
  need(not any(token==v and k!=name for k,v in providers.items()),'这把密钥已绑定另一平台，请检查选择')
@@ -318,8 +320,8 @@ def ask_model(profile,instruction,data,pic):
   if not isinstance(result,dict):raise KeyError()
   return result
  except urllib.error.HTTPError as e:
-  raise ValueError({401:name+' 密钥无效，请检查平台和密钥',402:name+' 余额不足',429:'AI 请求过多或额度不足，请稍后重试或检查额度'}.get(e.code,'AI 请求失败，错误码 '+str(e.code)))
- except (TimeoutError,urllib.error.URLError):raise ValueError('AI 连接超时或网络不可用，请稍后再试')
+  raise ValueError(name+' · '+network.ai_error(e)) from None
+ except (TimeoutError,urllib.error.URLError) as e:raise ValueError(name+' · '+network.message(e)) from None
  except (IndexError,KeyError,TypeError,ValueError,StopIteration,AttributeError):raise ValueError('AI 没有返回完整结果，请简化要求后重试')
 def select_images(d,meta=None):
  photos=d.get('photos')
@@ -425,6 +427,7 @@ def api(endpoint,shop='',body=None,typ='application/json',cred=None,us=False):
   scope={'images/upload':'上传图片','products':'创建商品','attributes':'读取属性','rules':'读取类目规则'}.get(endpoint.split('/')[-1],'请求店铺资料')
   if endpoint.endswith('/images/upload'):scope='上传图片'
   prefix='平台未通过，' if exc.code==400 and code.isdigit() and int(code)>0 else ''
+  if exc.code in (401,403,429,502,503,504):msg=network.http(exc.code,msg)+' · '+msg
   raise ValueError(prefix+scope+' HTTP '+str(exc.code)+(' · '+code if code.isdigit() else '')+' · '+msg[:150]) from None
  if str(res.get('code'))=='12052225':raise ValueError(CATEGORY_DENIED)
  if res.get('code')!=0:
@@ -609,7 +612,7 @@ def read_step(label,fn):
  try:return fn()
  except urllib.error.HTTPError as e:
   message='HTTP '+str(e.code)+('，请检查应用权限和店铺授权' if e.code in (401,403) else '')
- except (TimeoutError,urllib.error.URLError,ConnectionError):message='网络连接失败或超时，请稍后重试'
+ except (TimeoutError,urllib.error.URLError,ConnectionError) as e:message=network.message(e)
  except json.JSONDecodeError:message='接口未返回有效 JSON'
  except KeyError as e:message='返回数据缺少字段 '+str(e.args[0])[:40]
  except Exception as e:message=str(e)[:180] if type(e)==ValueError else '返回格式异常（'+type(e).__name__+'）'
@@ -1000,6 +1003,9 @@ def run(d):
  if not ONLINE and op=='testFailure':
   (HOME/'smoke.log').write_text(d['trace'],encoding='utf8');return True
  if op in ('batchSave','batchOpen','batchList'):return batch_files(d)
+ if op=='environment':
+  import maintenance
+  return dict(version=maintenance.local()[0],proxy=network.setting() if ONLINE else "system",offline=not ONLINE,git=(ROOT.parent/'.git').exists(),curl=(Path(os.environ.get('SystemRoot','C:/Windows'))/'System32'/'curl.exe').is_file())
  if op=='lastShop':
   pref=HOME/'last-shop.txt'
   if 'id' in d:
@@ -1023,6 +1029,7 @@ def run(d):
  if op=='restore':return json.loads((HOME/'draft.json').read_text()) if (HOME/'draft.json').exists() else None
  need(ONLINE,'测试模式已禁止外部请求')
  if op in ('aiSave','aiTest'):return ai_settings(d)
+ if op=='networkSave':return network.save(d['value'])
  if op=='settings':return config(d)
  if op=='authStatus':return status()
  if op=='authorizeLink':return authorize_link(d['link'])
@@ -1058,5 +1065,6 @@ if __name__=='__main__':
  for line in sys.stdin:
   try:reply=dict(data=run(json.loads(line)))
   except urllib.error.HTTPError as e:reply=dict(error='接口错误 '+str(e.code))
+  except (TimeoutError,urllib.error.URLError,ConnectionError) as e:reply=dict(error=network.message(e))
   except Exception as e:reply=dict(error=str(e)[:240] if type(e)==ValueError else '操作失败，请检查网络、图片和字段格式')
   print(json.dumps(reply),flush=True)

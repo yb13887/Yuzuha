@@ -77,6 +77,7 @@ input::file-selector-button{cursor:pointer;border:0;background:#eaeafa;color:#54
 #actions{margin-top:10px;flex-wrap:wrap;height:auto}#actions summary{color:#536582;cursor:pointer}
 #actions small{margin-left:auto}#config [data-state]{font-size:13px}#config [data-state=in]{background:#e1f2e8;color:#215d4a}#config [data-state=out]{background:#fff0f3;color:#973a56}#config [data-state=verify]{background:#fff2d9;color:#81541b}
 #sourceData{padding:12px 14px;background:#f2f5f8;border-radius:12px;margin-top:8px}#sourceSummary{white-space:pre-wrap;max-height:175px;overflow:auto;line-height:1.8}#sourcePics{display:flex;gap:10px;overflow:auto}#sourcePics img{width:64px;height:64px;object-fit:contain;display:block}
+#netBox{padding:12px 14px;margin:12px 0;background:linear-gradient(115deg,#e6f2ea,#f2edfa);border-radius:12px}#netBox summary{font-weight:600;cursor:pointer}#netBox #environment,#updateInfo{font-size:13px;line-height:1.8}#netResult div{display:grid;grid-template-columns:138px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid #d9dfdf;font-size:13px}#netResult span{color:#276352}#netResult .warn{color:#98412c}
 </style>
 <header><div><img src="flower.png"><strong>Yuzuha</strong><div class=grow></div><select id=shop><option value="">选择授权店铺</option></select><button id=connect>刷新店铺</button><button id=retryShop hidden>重新加载</button><button id=settings>接口设置</button><button id=restore>打开草稿</button><button class=gold id=save>存为草稿</button></div></header>
 <main>
@@ -133,6 +134,13 @@ input::file-selector-button{cursor:pointer;border:0;background:#eaeafa;color:#54
 </section>
 <div class=row style="justify-content:flex-end"><button class=primary id=bottom>检查并提交到店铺</button></div></main>
 <dialog id=config><div class=row><h2 class=grow>接口设置</h2><button id=close>关闭</button></div>
+<details id=netBox><summary>网络诊断与更新　<span id=versionTag></span></summary>
+<div class=row style="flex-wrap:wrap;height:auto;margin:10px 0"><button id=diagnose>一键检测网络</button><button id=updateNow>检查新版本</button></div>
+<div id=environment></div><div id=updateInfo role=status></div>
+<div class=row style="margin:12px 0;height:auto;flex-wrap:wrap"><select id=proxyMode style="width:150px"><option value=auto>自动分流</option><option value=system>跟随系统</option><option value=direct>直接连接</option><option value=manual>手动 HTTP 代理</option></select>
+<input class=grow id=proxyValue placeholder="http://127.0.0.1:7890" hidden><button id=proxySave>保存代理</button></div>
+<small id=proxyInfo>自动分流让幸福街、货满仓、启航直连，其他跟随系统。仅使用可信代理，不填写账号密码。平台窗口需重启后生效。</small>
+<div id=netResult></div><small>检测不发送密钥。401 表示服务已响应，账号权限请用下方「测试连接」单独核实。</small></details>
 <small>密钥使用 Windows 本机加密，留空保留原值。</small>
 <div class=row><h2 class=grow id=markets>平台登录</h2><button id=checkSites>刷新状态</button></div><div class=row style="flex-wrap:wrap"><button id=login0>1688</button><button id=login1>淘宝</button><button id=login2>天猫</button><button id=login3>拼多多</button><button id=supplierLogin>幸福街</button></div><small>点击平台查看官网。天猫在程序运行期间复用窗口，若商品页要求扫码请在该页完成。幸福街未登录时点「前往登录」。状态根据官网可见提示判断，「可读取」表示最近读取成功，登录状态仍待确认。</small><h2>AI · 图片与文案</h2>
 <label>服务平台<select id=provider><option>DeepSeek</option><option>OpenAI</option></select></label>
@@ -180,6 +188,7 @@ function siteState(i,state){
 }
 chrome.webview.addEventListener('message',e=>{
  if(typeof e.data==='string'){
+  if(e.data.startsWith('maint:')){maintenanceDone(JSON.parse(e.data.slice(6)));return}
   const raw=e.data,kind=raw.split(':',1)[0],i=kind==='pack'?4:Number(raw.split(':',2)[1])
   if(kind==='state')siteState(i,raw.split(':')[2])
   const req=pendingViews.get(i)
@@ -1141,6 +1150,9 @@ async function smoke(){
  const report=api
  try{
   await startupReady
+  need(environment?.offline&&v('proxyMode')==='system'&&$('versionTag').textContent.startsWith('v'),'离线自检')
+  maintenanceDone({rows:[['测试','HTTP 401 · 可达，未发送凭据']]})
+  need($('netResult').textContent.includes('401'))
   need(shops.length===1&&v('shop')==='mock'&&v('currency')==='MXN'&&v('warehouse')==='3')
   need(await api('lastShop')==='mock')
   await api('lastShop',{id:'missing'})
@@ -1274,6 +1286,65 @@ async function smoke(){
   chrome.webview.postMessage('passed')
  }catch(e){await report('testFailure',{trace:String(e.stack)});chrome.webview.postMessage('failed')}
 }
+let maintenanceJob='',environment
+function runMaintenance(job){
+ if(maintenanceJob)return
+ maintenanceJob=job
+ $('diagnose').disabled=$('updateNow').disabled=true
+ if(job==='diagnose')set('netResult','正在检测各服务，约需几秒…')
+ else set('updateInfo',job==='check'?'正在后台检查版本…':'正在下载安装包并自测，请勿关闭程序…')
+ if(job.startsWith('prepare ')){
+  $('loading').hidden=false;set('busyText','正在下载安装包并自测，请勿关闭程序…')
+  if($('config').open)$('config').close()
+ }
+ chrome.webview.postMessage('maint:'+job)
+}
+function maintenanceDone(result){
+ const job=maintenanceJob;maintenanceJob=''
+ $('diagnose').disabled=$('updateNow').disabled=false
+ if(job.startsWith('prepare ')){
+  $('loading').hidden=true;set('busyText','正在处理…')
+  if(result.error)alert(result.error)
+ }
+ if(result.error){set(job==='diagnose'?'netResult':'updateInfo',result.error);return}
+ if(result.rows){
+  $('netResult').replaceChildren()
+  for(const [name,msg] of result.rows){
+   const line=document.createElement('div'),label=document.createElement('b'),info=document.createElement('span')
+   label.textContent=name;info.textContent=msg
+   if(!msg.includes('可达'))info.className='warn'
+   line.append(label,info);$('netResult').append(line)
+  }
+  return
+ }
+ if(!result.new){set('updateInfo','当前已是最新版本');return}
+ set('updateInfo','发现新版 '+result.version+'，再次检查可重新打开更新提示。')
+ const promptUpdate=()=>{
+  if(runningBatch||!$('loading').hidden){setTimeout(promptUpdate,2000);return}
+  if(maintenanceJob)return
+  const action=environment.git?'将把独立新版安装在源码目录旁并启动。旧图包保留在原目录，未保存内容会丢失。':'更新后将自动重启，未保存内容会丢失。请先保存草稿。'
+  if(confirm('发现 Yuzuha '+result.version+'（当前 '+environment.version+'）\n'+action+'\n现在下载并更新吗？'))runMaintenance('prepare '+result.version)
+ }
+ promptUpdate()
+}
+$('proxyMode').onchange=()=>{$('proxyValue').hidden=v('proxyMode')!=='manual'}
+$('proxySave').onclick=async()=>{
+ try{set('proxyInfo',await api('networkSave',{value:v('proxyMode')==='manual'?v('proxyValue'):v('proxyMode')}))}
+ catch(e){set('proxyInfo',e.message)}
+}
+$('diagnose').onclick=()=>runMaintenance('diagnose')
+$('updateNow').onclick=()=>runMaintenance('check')
+async function initMaintenance(){
+ environment=await api('environment')
+ set('versionTag','v'+environment.version)
+ set('environment','Windows x64 · WebView2 和本地服务已启动 · '+(environment.curl?'curl 可用':'未发现 curl，使用内置下载'))
+ const manual=environment.proxy.startsWith('http://')
+ $('proxyMode').value=manual?'manual':environment.proxy
+ $('proxyValue').value=manual?environment.proxy:''
+ $('proxyMode').onchange()
+ if(!environment.offline)runMaintenance('check')
+}
+initMaintenance().catch(e=>set('updateInfo',e.message))
 defaults();render();const startupReady=refreshShops(true)
 </script></html>
 

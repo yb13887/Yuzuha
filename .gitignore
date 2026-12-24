@@ -20,3 +20,5 @@ last-shop.txt
 *.zip
 !app/python312.zip
 AGENTS.md
+/.yuzuha-*/
+/更新备份/
