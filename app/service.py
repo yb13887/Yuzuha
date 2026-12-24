@@ -12,8 +12,13 @@ if not ONLINE:HOME=HOME/'OfflineTest'
 def need(test,msg):
  if not test:raise ValueError(msg)
 import network
+def progress(label):
+ if __name__=='__main__':print('!'+label,flush=True)
+
 def get(u,data=None,h=None,limit=12000000):
  need(ONLINE,'离线测试禁止外部请求')
+ if u.startswith(('https://open-api.tiktokglobalshop.com/','https://auth.tiktok-shops.com/')):
+  return network.request(u,data,h,limit,timeout=25 if data is not None else 12,attempts=1)
  return network.request(u,data,h,limit)
 def image(b):
  fmt='jpeg' if b.startswith(b'\xff\xd8\xff') else 'png' if b.startswith(b'\x89PNG\r\n\x1a\n') else ''
@@ -251,7 +256,11 @@ def authorize_link(link):
  exchange(c,q['code'][0])
  return '授权成功。关闭设置后可选择目标店铺。'
 
+credential_lock=threading.Lock()
 def credential():
+ with credential_lock:return current_credential()
+
+def current_credential():
  c=keys('TikTok')
  need(c.get('tk'),'请先在接口设置中保存应用密钥并完成店铺授权')
  return exchange(c) if c.get('exp') and c['exp']<=time.time()+300 else c
@@ -576,32 +585,112 @@ MX_DOMESTIC_CNY=D('15')
 MX_BANDS=((100,14),(200,35),(300,54),(400,71),(500,90),(600,108),(700,126),
           (800,145),(900,163),(1000,180),(1500,212),(2000,327),(3000,453),
           (4000,717),(5000,838),(15000,838))
-def mx_cross(grams):
+def cost_defaults(currency):
+ need(currency in ('USD','MXN'),'不支持的币种')
+ mx=currency=='MXN'
+ return dict(rate='0' if mx else '108',fixed='0' if mx else '18',fx='2.98' if mx else '6.7',
+             fee='11',ret='0' if mx else '10',aff='0',ad='0',shipping='0',mxLocal='',
+             domesticCny=str(MX_DOMESTIC_CNY) if mx else '0',packCny='0',otherCny='0',
+             divisor='8000',overKg='195',**{'band'+str(g):str(f) for g,f in MX_BANDS})
+
+def read_costs(x):
+ defaults=cost_defaults(x['currency'])
+ for key in defaults:
+  raw=str(x.get(key,defaults[key])).strip()
+  if key=='mxLocal' and not raw:continue
+  need(re.fullmatch(r'(?:[0-9]{1,9}(?:\.[0-9]{0,8})?|\.[0-9]{1,8})',raw),'成本设置请填写非负数字，最多 8 位小数')
+  defaults[key]=raw
+ need(D(defaults['fx'])>0,'汇率必须大于零')
+ need(D(defaults['divisor'])>0,'体积重系数必须大于零')
+ need(D(defaults['ret'])<100,'退货率必须低于 100%')
+ need(D(defaults['fee'])+D(defaults['aff'])<100,'平台费和达人佣金合计须低于 100%')
+ return defaults
+
+def mx_cross(grams,settings=None):
  need(grams>0,'计费重须大于零')
- for limit,amount in MX_BANDS:
-  if grams<=limit:return D(amount)
- return (D(838)+(grams-15000)*D(195)/1000).quantize(D('.01'),rounding=ROUND_CEILING)
+ c=settings or cost_defaults('MXN')
+ for limit,_ in MX_BANDS:
+  if grams<=limit:return D(c['band'+str(limit)])
+ return (D(c['band15000'])+(grams-15000)*D(c['overKg'])/1000).quantize(D('.01'),rounding=ROUND_CEILING)
+
+DEFAULT_PRICE_RULE='综合成本 / (1 - 平台费率 - 达人佣金率 - 目标毛利率) - 买家运费'
+
+def formula_value(expression,values):
+ # Only decimal arithmetic and the supplied labels are part of this language.
+ need(isinstance(expression,str) and 0<len(expression)<=256,'公式不能为空，最多 256 个字符')
+ source=expression.translate(str.maketrans('＋－×÷（）％','+-*/()%')).strip()
+ tokens=re.findall(r'[0-9]+(?:\.[0-9]+)?|\.[0-9]+|[\u4e00-\u9fff]+|\S',source)
+ need(0<len(tokens)<=120,'请检查公式长度和内容')
+ tokens.append('')
+ index=0
+ def take():
+  nonlocal index
+  tok=tokens[index]
+  need(tok,'公式不完整，请补充数值或变量')
+  index+=1
+  return tok
+ def atom():
+  tok=take()
+  if tok=='(':
+   out=expr()
+   need(tokens[index]==')','缺少右括号')
+   take()
+  elif tok in ('+','-'):
+   return atom() if tok=='+' else -atom()
+  elif tok in values:out=values[tok]
+  elif re.fullmatch(r'[0-9]+(?:\.[0-9]+)?|\.[0-9]+',tok):
+   need(len(tok)<=16,'数值过长')
+   out=D(tok)
+   if tokens[index]=='%':take();out/=100
+  else:raise ValueError('公式无法识别「'+tok[:18]+'」，请点击下方变量插入')
+  return out
+ def term():
+  out=atom()
+  while tokens[index] in ('*','/'):
+   op=take();other=atom()
+   if op=='/':need(other!=0,'公式中的除数不能为 0')
+   out=out*other if op=='*' else out/other
+  return out
+ def expr():
+  out=term()
+  while tokens[index] in ('+','-'):
+   op=take();other=term()
+   out=out+other if op=='+' else out-other
+  return out
+ result=expr()
+ need(not tokens[index],'请检查运算符和括号，变量之间要有运算符')
+ need(result.is_finite() and 0<result<=D('999999999.99'),'公式计算的建议价必须大于 0，且不超过 999999999.99')
+ return result
 
 def pricing(x):
+ c=read_costs(x)
+
  cost,g,rate,fixed,fx,fee,ret,aff,ad,margin,shipping=[D(str(x.get(k) or 0)) for k in 'price grams rate fixed fx fee ret aff ad margin shipping'.split()]
  mx=x['currency']=='MXN'
  local=D(str(x.get('mxLocal') or 0)) if mx else D(0)
- need(min(cost,g,fx)>0 and (mx or (rate>0 and fixed>=0)) and min(local,fee,ret,aff,ad,margin,shipping)>=0 and fee+aff+margin<100 and ret<100,'检查成本、重量和费率')
+ need(min(cost,g,fx)>0 and (mx or (rate>=0 and fixed>=0)) and min(local,fee,ret,aff,ad,margin,shipping)>=0 and fee+aff+margin<100 and ret<100,'检查成本、重量和费率')
  billable=g
  if x['currency']=='MXN' and all(x.get(k) for k in ('L','W','H')):
   length,width,height=[D(str(x[k])) for k in ('L','W','H')]
   need(min(length,width,height)>0,'请检查包装长宽高')
-  billable=max(g,(length*width*height/8).to_integral_value(rounding=ROUND_CEILING))
- cross=mx_cross(billable) if mx else D(0)
- domestic=MX_DOMESTIC_CNY*fx if mx else D(0)
- freight=domestic+cross+local if mx else billable/1000*rate+fixed
- expense=((cost*fx+freight) if mx else (cost+freight)/fx)/(1-ret/100)+ad
- suggested=(expense/(1-(fee+aff+margin)/100)-shipping).quantize(D('.01'),rounding=ROUND_CEILING)
+  billable=max(g,(length*width*height*1000/D(c["divisor"])).to_integral_value(rounding=ROUND_CEILING))
+ cross=mx_cross(billable,c) if mx else D(0)
+ domestic=D(c['domesticCny'])*(fx if mx else 1)
+ extras=(D(c['packCny'])+D(c['otherCny']))*(fx if mx else 1/fx)
+ freight=domestic+cross+local if mx else billable/1000*rate+fixed+domestic
+ expense=(((cost*fx+freight) if mx else (cost+freight)/fx)+extras)/(1-ret/100)+ad
+ rule=x.get('formula') or ''
+ base=expense/(1-(fee+aff+margin)/100)-shipping
+ values={'综合成本':expense,'采购成本':cost*fx if mx else cost/fx,'运费':freight if mx else freight/fx,
+         '包装及杂费':extras,'广告费':ad,'买家运费':shipping,'退货率':ret/100,'平台费率':fee/100,'达人佣金率':aff/100,
+         '目标毛利率':margin/100,'汇率':fx,'采购原价':cost,'计费克重':billable}
+ raw=formula_value(rule,values) if rule else base
+ suggested=raw.quantize(D('.01'),rounding=ROUND_CEILING)
  amount=D(x.get('override') or suggested)
  need(amount>0 and amount==amount.quantize(D('.01')),'售价应为正数，最多两位小数')
  total=amount+shipping
  profit=total*(1-(fee+aff)/100)-expense
- return dict(domestic=f'{domestic:.2f}',domesticCny=str(MX_DOMESTIC_CNY if mx else 0),cross=f'{cross:.2f}',local=f'{local:.2f}',freight=f'{freight:.2f}',billable=str(billable),amount=str(amount),suggested=str(suggested),profit=f'{profit:.2f}',margin=f'{profit/total*100:.2f}')
+ return dict(received=f'{total:.2f}',charges=f'{total*(fee+aff)/100:.2f}',original=str(base.quantize(D('.01'),rounding=ROUND_CEILING)),expense=f'{expense:.2f}',domestic=f'{domestic:.2f}',domesticCny=c['domesticCny'],extras=f'{extras:.2f}',cross=f'{cross:.2f}',local=f'{local:.2f}',freight=f'{freight:.2f}',billable=str(billable),amount=str(amount),suggested=str(suggested),profit=f'{profit:.2f}',margin=f'{profit/total*100:.2f}')
 
 def shop(d):
  s=next((a for a in stores() if str(a['id'])==d['shop']),None)
@@ -644,15 +733,23 @@ def warehouses(c):
  need(result,'未返回仓库，请检查店铺仓库设置和物流读取权限')
  return result
 
-def catalog(d,partial=False):
- c=read_step('核对授权店铺',lambda:shop(d)['cipher'])
+def catalog(d,partial=False,verified=None):
+ if verified is None:progress('正在核对店铺授权')
+ c=verified['cipher'] if verified else read_step('核对授权店铺',lambda:shop(d)['cipher'])
  need(c,'未返回店铺授权标识，请刷新店铺')
  result=dict(cats={},wh={},warnings=[])
- for key,label,fn in [('cats','读取商品类目',lambda:category_tree(c,d['currency']=='USD')),('wh','读取发货仓',lambda:warehouses(c))]:
-  try:result[key]=read_step(label,fn)
-  except ValueError as e:
-   if not partial:raise
-   result['warnings'].append(str(e))
+ progress('正在读取可售类目和发货仓')
+ with futures.ThreadPoolExecutor(2) as pool:
+  jobs={pool.submit(read_step,label,fn):(key,label) for key,label,fn in [
+    ('cats','读取商品类目',lambda:category_tree(c,d['currency']=='USD')),
+    ('wh','读取发货仓',lambda:warehouses(c))]}
+  for done in futures.as_completed(jobs):
+   key,label=jobs.pop(done)
+   try:result[key]=done.result()
+   except ValueError as e:
+    if not partial:raise
+    result['warnings'].append(str(e))
+   if jobs:progress('正在'+next(iter(jobs.values()))[1])
  return result
 
 def match_category(c,options,title,hint=''):
@@ -883,18 +980,30 @@ def listing_media(x,d,b):
   selected[color]=pic
  return sizes,colors,selected
 
+def upload_group(images,label,use='MAIN_IMAGE'):
+ # Submit only two at a time. Preserve display order even if the second finishes first.
+ rows=list(images)
+ results=[]
+ if not rows:return results
+ with futures.ThreadPoolExecutor(2) as pool:
+  for start in range(0,len(rows),2):
+   chunk=rows[start:start+2]
+   progress(f'正在上传{label} · 已完成 {start}/{len(rows)}')
+   jobs=[pool.submit(upload,p,use=use) for p in chunk]
+   for i,job in enumerate(jobs,start+1):
+    try:results.append(job.result())
+    except Exception as exc:
+     why=str(exc) if type(exc)==ValueError else network.message(exc)
+     raise ValueError(f'{label}第 {i} 张上传失败 · {why}') from None
+ return results
+
 def attach_media(b,details,sizes,colors,selected):
  parts=[b['description']]
- for i,(pic,(w,h)) in enumerate(zip(details,sizes),1):
-  try:link=upload(pic,use='DESCRIPTION_IMAGE')
-  except Exception as exc:raise ValueError(f'详情图第 {i} 张上传失败 · '+(str(exc) if type(exc)==ValueError else '请检查网络')) from None
+ for link,(w,h) in zip(upload_group(details,'详情图','DESCRIPTION_IMAGE'),sizes):
   parts.append(f'<img src="{html.escape(link,quote=True)}" width="{w}" height="{h}" />')
  b['description']=''.join(parts)
  need(len(b['description'])<=10000,'图文详情超过 10000 字符，请缩短描述')
- uris={}
- for color,pic in selected.items():
-  try:uris[color]=upload(pic,use='ATTRIBUTE_IMAGE')
-  except Exception as exc:raise ValueError('SKU 图片上传失败 · '+color+' · '+(str(exc) if type(exc)==ValueError else '请检查网络')) from None
+ uris=dict(zip(selected,upload_group(selected.values(),'SKU 颜色图','ATTRIBUTE_IMAGE')))
  for row,color in zip(b['skus'],colors):
   row['sales_attributes'][0]['sku_img']={'uri':uris[color]}
 
@@ -931,11 +1040,13 @@ def reserve_listing(lock,previous):
   claim.unlink(missing_ok=True)
 
 def submit(d):
+ progress('正在核对店铺授权')
  x=d['x'];s=shop(d);c=s['cipher'];us=d['currency']=='USD'
  need(x['currency']==d['currency'],'币种不匹配')
- cat=catalog(d)
+ cat=catalog(d,verified=s)
  need(d['cat'] in cat['cats'],'当前店铺无此类目上架权限或权限已变化，请刷新店铺，选择与商品相符的可售类目。未上传图片。')
  need(d['warehouse'] in cat['wh'],'请重新加载店铺仓库')
+ progress('正在检查上架权限、类目属性与规格')
  if not us and s.get('seller_type')=='CROSS_BORDER':
   restrictions=api('/product/202507/global_listing_rules',c)
   need('LOCAL_REPLICATION' in restrictions.get('listing_methods',[]),'该店铺未开通本地复制上架权限')
@@ -946,6 +1057,7 @@ def submit(d):
  if us:b['category_version']='v2'
  sizes,colors,selected=listing_media(x,d,b)
  lock=HOME/(hashlib.sha256((d['shop']+'|'+x['pid']).encode()).hexdigest()+'.lock')
+ progress('正在核对历史提交记录')
  previous=prior_listing(lock,c)
  sig=hashlib.sha256(json.dumps([d['shop'],b,x['pics'],d.get('chart'),d['details'],selected,previous],sort_keys=True).encode()).hexdigest()
  if d['op']=='check':
@@ -954,22 +1066,22 @@ def submit(d):
   amount=str(low) if low==high else f'{low} – {high}'
   return dict(profit=pricing(dict(x,override=str(low)))['profit'],sig=sig,name=s['name'],count=len(b['skus']),skip=n,amount=amount,units=sum(k['inventory'][0]['quantity'] for k in b['skus']))
  need(d.get('sig')==sig,'提交前复核发现商品资料与检查结果不一致，本次未提交。请核对店铺、属性、售价、库存和图片后重新确认')
- imgs=[]
- for index,p in enumerate(x['pics'],1):
-  try:imgs.append(dict(uri=upload(p)))
-  except ValueError as exc:raise ValueError(f'商品图第 {index} 张上传失败 · {exc}') from None
+ imgs=[dict(uri=uri) for uri in upload_group(x['pics'],'商品图')]
  if d.get('chart'):
+  progress('正在上传尺码表')
   try:b['size_chart']={'image':{'uri':upload(d['chart'],use='SIZE_CHART_IMAGE')}}
   except ValueError as exc:raise ValueError('尺码表上传失败 · '+str(exc)) from None
  attach_media(b,d['details'],sizes,colors,selected)
  need([row['inventory'] for row in payload(x,d,attrs,rules,price_field)[0]['skus']]==[row['inventory'] for row in b['skus']],'库存过期，请刷新')
  b['main_images']=imgs
+ progress('正在向 TikTok 创建商品，请勿重复提交')
  reserve_listing(lock,previous)
  try:
   res=api('/product/202309/products',c,b)
   pid=str(res.get('product_id') or res.get('id') or '')
   need(pid.isdigit(),'未返回商品编号')
   lock.write_text(pid)
+  progress('已提交 '+pid+'，正在核对零售价')
   return '已提交，商品编号 '+pid+'\n'+check_retail(c,pid,b['skus'],price_field)
  except Exception as e:
   if type(e)==ValueError and str(e).startswith('平台未通过'):
@@ -1006,6 +1118,10 @@ def run(d):
  if op=='environment':
   import maintenance
   return dict(version=maintenance.local()[0],proxy=network.setting() if ONLINE else "system",offline=not ONLINE,git=(ROOT.parent/'.git').exists(),curl=(Path(os.environ.get('SystemRoot','C:/Windows'))/'System32'/'curl.exe').is_file())
+ if not ONLINE and (op=='stallTest' or (op=='publish' and d.get('simulateStall'))):
+  progress('离线超时测试')
+  time.sleep(8)
+  return False
  if op=='lastShop':
   pref=HOME/'last-shop.txt'
   if 'id' in d:
@@ -1024,6 +1140,36 @@ def run(d):
  if op=='aiStatus':return ai_status()
  if op=='variants':return variants(d['x'],d.get('feed',''))
  if op=='price':return pricing(d['x'])
+ if op=='formulaPreview':
+  x=dict(d['x'],override='')
+  if not x.get('price'):x['price']='40'
+  if not x.get('grams'):x['grams']='400'
+  return pricing(x)
+ if op=='costDefaults':
+  factory={k:cost_defaults(k) for k in ('USD','MXN')}
+  saved={};errors=[]
+  for k in factory:
+   file=HOME/(k+'.costs.json')
+   try:
+    saved[k]=read_costs(dict(json.loads(file.read_text(encoding='utf8')),currency=k)) if file.is_file() else factory[k]
+   except (ValueError,TypeError,OSError):
+    errors.append(k);saved[k]=factory[k]
+  return dict(factory=factory,saved=saved,errors=errors,bands=[g for g,_ in MX_BANDS])
+ if op=='costSave':
+  x=d['x'];values=read_costs(x)
+  target=HOME/(x['currency']+'.costs.json')
+  tmp=HOME/(uuid.uuid4().hex+'.tmp')
+  tmp.write_text(json.dumps(values),encoding='utf8');tmp.replace(target)
+  return values
+ if op=='formulaDefaults':
+  return dict(expression=DEFAULT_PRICE_RULE,**{c:(HOME/(c+'.formula')).read_text(encoding='utf8') if (HOME/(c+'.formula')).is_file() else '' for c in ('USD','MXN')})
+ if op=='formulaSave':
+  x=d['x'];c=x['currency'];need(c in ('USD','MXN'),'不支持的币种')
+  if x['formula']:run(dict(op='formulaPreview',x=x))
+  target=HOME/(c+'.formula')
+  tmp=HOME/(uuid.uuid4().hex+'.tmp')
+  tmp.write_text(x['formula'],encoding='utf8');tmp.replace(target)
+  return True
  if op=='draft':
   tmp=HOME/'draft.tmp';tmp.write_text(json.dumps(d['data'],ensure_ascii=False));tmp.replace(HOME/'draft.json');return '本地草稿已保存'
  if op=='restore':return json.loads((HOME/'draft.json').read_text()) if (HOME/'draft.json').exists() else None

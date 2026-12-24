@@ -28,3 +28,17 @@ assert m.catalog(d)['cats']=={'10':'Calzado / 10'}
 try:m.submit(dict(d,x=dict(currency='MXN'),warehouse='3',cat='11'));raise AssertionError()
 except ValueError as e:assert '未上传图片' in str(e)
 print('PASS 12052225 blocked before upload')
+
+import threading
+pair=threading.Barrier(2,timeout=3)
+def parallel(path,*args,**kw):
+ pair.wait()
+ return dict(categories=rows,warehouses=[dict(id='3',name='MX')])
+m.api=parallel
+assert m.catalog(d)['wh']=={'3':'MX'}
+def paired_upload(p,use):
+ pair.wait()
+ return str(p)
+m.upload=paired_upload
+assert m.upload_group(range(6),'mock')==list('012345')
+print('PASS parallel catalog, warehouse and ordered two-image uploads')

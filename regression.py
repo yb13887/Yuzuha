@@ -129,7 +129,23 @@ with tempfile.TemporaryDirectory() as td:
  assert '222' in m.submit(d) and lock.read_text()=='222'
  try:m.submit(d);raise AssertionError()
  except ValueError as exc:assert '222' in str(exc) and '店铺草稿' in str(exc)
- lock.write_text('pending')
+ attempts=[]
+ def stalled_create(path,*args,**kw):
+  if path.endswith('/products/222'):return dict(id='222',status='DELETED')
+  if path.endswith('/products'):
+   attempts.append(path)
+   raise TimeoutError()
+  return original_api(path,*args,**kw)
+ m.api=stalled_create
+ d['op']='check'
+ d.update(sig=m.submit(d)['sig'],op='publish')
+ try:m.submit(d);raise AssertionError('timeout')
+ except ValueError as exc:assert '结果未知' in str(exc)
+ assert lock.read_text()=='pending'
+ try:m.submit(d);raise AssertionError('duplicate')
+ except ValueError as exc:assert '未确认' in str(exc)
+ assert len(attempts)==1
+ print('PASS timeout after create blocked duplicate submission')
  try:m.prior_listing(lock,'MX');raise AssertionError()
  except ValueError as exc:assert '未确认' in str(exc)
  print('PASS deleted listing recreated once, active/draft/unknown/timeout blocked')

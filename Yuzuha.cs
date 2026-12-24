@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Diagnostics;
 using System.Text;
@@ -38,6 +39,16 @@ partial class Yuzuha:Form {
   if(Regex.IsMatch(value,@"^http://[a-zA-Z0-9.-]+:\d{1,5}$"))return new CoreWebView2EnvironmentOptions("--proxy-server="+value);
   return null;
  }
+ static async Task Bounded(Task work,int ms){
+  if(ms<=0||await Task.WhenAny(work,Task.Delay(ms))!=work){
+   ObserveFailure(work);
+   throw new TimeoutException();
+  }
+  await work;
+ }
+ static void ObserveFailure(Task work){
+  work.ContinueWith(t=>{var ignored=t.Exception;},TaskContinuationOptions.OnlyOnFaulted);
+ }
  bool maintaining;
  async void Maintenance(string action){
   if(test||maintaining||!Regex.IsMatch(action,@"^(check|diagnose|prepare \d{1,5}\.\d{1,5}\.\d{1,5})$"))return;
@@ -71,6 +82,7 @@ partial class Yuzuha:Form {
    try{
     var start=new ProcessStartInfo(Path.GetFullPath("app/python.exe"),"-B -X utf8 app/service.py"+(test?" --test":""));
     start.CreateNoWindow=true;start.UseShellExecute=false;start.RedirectStandardInput=true;start.RedirectStandardOutput=true;
+    start.StandardOutputEncoding=Encoding.UTF8;
     engine=Process.Start(start);
     var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"FloraShoes","View"));
     await view.EnsureCoreWebView2Async(env);
@@ -102,14 +114,47 @@ partial class Yuzuha:Form {
      if(test && json=="\"passed\""){Environment.ExitCode=0;Close();return;}
      if(test && json=="\"failed\""){Close();return;}
      await mutex.WaitAsync();
+     string op=Regex.Match(json.Substring(0,Math.Min(160,json.Length)),"^\\s*\\{\\s*\"op\"\\s*:\\s*\"(\\w+)\"").Groups[1].Value;
      try{
-      byte[] bytes=Encoding.UTF8.GetBytes(json+"\n");
-      await engine.StandardInput.BaseStream.WriteAsync(bytes,0,bytes.Length);
-      await engine.StandardInput.BaseStream.FlushAsync();
-      var result=await engine.StandardOutput.ReadLineAsync();
-      if(result==null)throw new Exception();
-      core.PostWebMessageAsJson(result);
-     }catch{if(!IsDisposed)core.PostWebMessageAsJson("{\"error\":\"本地服务中断，请重新打开软件\"}");}
+      if(engine==null||engine.HasExited)engine=Process.Start(start);
+      int seconds=240;
+      switch(op){
+       case "catalog":seconds=30;break;
+       case "shops":case "startupShops":seconds=22;break;
+       case "check":seconds=65;break;
+       case "publish":seconds=test?1:180;break;
+       case "matchCategory":seconds=35;break;
+       case "attributes":seconds=90;break;
+       case "stallTest":if(test)seconds=1;break;
+      }
+      var clock=Stopwatch.StartNew();
+      var worker=engine;
+      var write=Task.Run(delegate{
+       byte[] bytes=Encoding.UTF8.GetBytes(json+"\n");
+       worker.StandardInput.BaseStream.Write(bytes,0,bytes.Length);
+       worker.StandardInput.BaseStream.Flush();
+      });
+      await Bounded(write,seconds*1000);
+      while(true){
+       int remaining=seconds*1000-(int)clock.ElapsedMilliseconds;
+       var read=worker.StandardOutput.ReadLineAsync();
+       await Bounded(read,op=="publish"?Math.Min(remaining,45000):remaining);
+       var result=read.Result;
+       if(result==null)throw new EndOfStreamException();
+       if(result.StartsWith("!")){core.PostWebMessageAsString("stage:"+result.Substring(1));continue;}
+       core.PostWebMessageAsJson(result);break;
+      }
+     }catch(Exception ex){
+      var failed=engine;engine=null;
+      if(failed!=null){
+       try{if(!failed.HasExited)failed.Kill();}catch(Exception){}
+       failed.Dispose();
+      }
+      string msg=ex is TimeoutException?"等待超时，请检查网络或代理":"本地服务中断";
+      if(op=="publish")msg+="。提交状态请先核对卖家中心，程序不会自动重发";
+      else msg+="，可重新操作";
+      if(!IsDisposed)core.PostWebMessageAsJson("{\"error\":\""+msg+"\"}");
+     }
      finally{mutex.Release();}
     };
     if(!test)core.DOMContentLoaded+=(o,a)=>CheckSites();

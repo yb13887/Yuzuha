@@ -18,3 +18,15 @@ for case in [dict(feed=feed(901)),dict(props={}),dict(dims=['','','']),dict(limi
  try:m.payload(x,{**d,**case},attrs,r);raise AssertionError()
  except ValueError:pass
 print('PASS mapped IDs, original SKU, row pricing, required material/dimensions, inventory bounds')
+
+custom=dict(x,formula='(综合成本 + 50) ÷ (1 - 平台费率 - 达人佣金率) - 买家运费')
+quote=m.pricing(custom)
+assert quote['profit']=='50.00' or quote['profit']=='50.01'
+b,_=m.payload(custom,d,attrs,r)
+assert [sku['price']['amount'] for sku in b['skus']]==['400.50',quote['amount']]
+assert m.pricing(dict(custom,override='499.95'))['amount']=='499.95'
+assert m.pricing(dict(x,formula=m.DEFAULT_PRICE_RULE))==m.pricing(x)
+for text in ['1/0','综合成本*','1.5 10','-10','0','a()','__import__("os")','综合成本 ** 3','(采购成本','1'*257,'1.5+物流成本']:
+ try:m.pricing(dict(x,formula=text));raise AssertionError(text)
+ except ValueError:pass
+print('PASS formula validation, profit, overrides and TikTok SKU pricing')

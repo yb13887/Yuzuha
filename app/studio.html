@@ -78,6 +78,37 @@ input::file-selector-button{cursor:pointer;border:0;background:#eaeafa;color:#54
 #actions small{margin-left:auto}#config [data-state]{font-size:13px}#config [data-state=in]{background:#e1f2e8;color:#215d4a}#config [data-state=out]{background:#fff0f3;color:#973a56}#config [data-state=verify]{background:#fff2d9;color:#81541b}
 #sourceData{padding:12px 14px;background:#f2f5f8;border-radius:12px;margin-top:8px}#sourceSummary{white-space:pre-wrap;max-height:175px;overflow:auto;line-height:1.8}#sourcePics{display:flex;gap:10px;overflow:auto}#sourcePics img{width:64px;height:64px;object-fit:contain;display:block}
 #netBox{padding:12px 14px;margin:12px 0;background:linear-gradient(115deg,#e6f2ea,#f2edfa);border-radius:12px}#netBox summary{font-weight:600;cursor:pointer}#netBox #environment,#updateInfo{font-size:13px;line-height:1.8}#netResult div{display:grid;grid-template-columns:138px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid #d9dfdf;font-size:13px}#netResult span{color:#276352}#netResult .warn{color:#98412c}
+#ruleBar{margin-top:12px;background:#f3f5fa;border-radius:11px;padding:8px 11px;display:flex;align-items:center;gap:8px}
+#ruleBar button,#formulaEditor button{padding:7px 12px}
+#formulaEditor{width:min(680px,95vw);padding:22px 24px;color:#324956}
+#formulaEditor .row{height:auto;flex-wrap:wrap}
+#formulaEditor h2{margin:0}
+#expr{font:16px/1.7 'Microsoft YaHei UI';margin:10px 0 4px;resize:vertical}
+#ruleTools,#rulePresets{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#ruleTools button{background:#eef5f1;color:#305e55;font-size:13px;border-color:#ddece4}
+#rulePresets{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#rulePresets button{white-space:normal;background:white;border:1px solid #dbe4e1;text-align:left;color:#354d55;line-height:1.6;padding:13px 11px}
+#rulePresets button[aria-pressed=true]{border-color:#43846e;background:#e6f2eb;color:#205944;box-shadow:inset 0 0 0 1px #43846e}
+#rulePresets small{display:block;font-weight:400;font-size:12px}
+#easyRule{padding:14px;background:#f5f5fb;border-radius:12px}
+#easyRule input{width:108px;display:inline-block;margin:0 6px;text-align:center;font-weight:bold;font-size:17px}
+#ruleExplain{display:block;margin-top:7px}
+#ruleCompare{padding:15px;margin:14px 0 8px;border-radius:12px;background:linear-gradient(110deg,#e3f1eb,#efebfa);font-variant-numeric:tabular-nums}
+#ruleCompare[data-bad=true]{color:#9e3737;background:#fff1ed}
+#ruleNumbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:7px 0}
+#ruleNumbers b{display:block;font-size:21px;color:#205846;overflow-wrap:anywhere}
+#ruleNumbers b.loss{color:#ac3548}
+#ruleDetails{border-top:1px solid #ffffffad;padding-top:7px}
+#advancedToggle{background:none;border:0;color:#62578c}
+@media(max-width:580px){#rulePresets{grid-template-columns:1fr}#ruleNumbers b{font-size:16px}}
+#ruleBar small{overflow-wrap:anywhere}
+#costPanel h4{margin:14px 0 0;color:#30594f}
+#costPanel>summary{font-weight:600;color:#31554d}
+#costPanel .row{margin-top:14px;flex-wrap:wrap;gap:6px}
+#costPanel button{font-size:13px;padding:8px 10px}
+#costState,#costNote{color:#74568d}
+#costPanel details{background:#f5f3fa;border-radius:12px;padding:10px}
+#costPanel input:invalid{border-color:#c55756}
 </style>
 <header><div><img src="flower.png"><strong>Yuzuha</strong><div class=grow></div><select id=shop><option value="">选择授权店铺</option></select><button id=connect>刷新店铺</button><button id=retryShop hidden>重新加载</button><button id=settings>接口设置</button><button id=restore>打开草稿</button><button class=gold id=save>存为草稿</button></div></header>
 <main>
@@ -111,11 +142,48 @@ input::file-selector-button{cursor:pointer;border:0;background:#eaeafa;color:#54
 </div>
 <div>
 <section><div class=row><h2 class=grow>零售价试算</h2><select id=currency style="width:155px"><option value=USD>USD · 美元</option><option value=MXN selected>MXN · 墨西哥比索</option></select></div>
-<div class=fields><label>采购价 ¥<input id=price type=number></label><label>包装重量 g<input id=grams type=number value=400></label><label>目标毛利 %<input id=margin type=number value=15></label></div>
+<div class=fields id=costFields><label>采购价 ¥<input id=price type=number></label><label>包装重量 g<input id=grams type=number value=400></label><label>目标毛利 %<input id=margin type=number value=15></label></div>
+<input type=hidden id=formula>
+<div id=ruleBar><small class=grow id=ruleLabel>按目标毛利率定价</small><button id=editRule>设置定价方式</button></div>
+<dialog id=formulaEditor aria-labelledby=ruleTitle>
+<div class=row><h2 class=grow id=ruleTitle>你想怎么定价？</h2><button id=cancelRule>取消</button></div>
+<div id=rulePresets>
+<button id=presetDefault>按毛利率<small>每收 100，想赚多少？</small></button>
+<button id=presetProfit>每件赚固定金额<small>扣除费用后要赚多少？</small></button>
+<button id=presetMarkup>按成本加价<small>在成本上加百分之几？</small></button>
+</div>
+<div id=easyRule><label><span id=goalLabel></span><input id=goal type=number step=0.01 min=0><span id=goalUnit></span></label><small id=ruleExplain></small></div>
+<button id=advancedToggle aria-expanded=false>高级选项 · 自己写公式</button>
+<div id=advancedRule hidden>
+<label>建议零售价 =<textarea id=expr rows=3 maxlength=256 spellcheck=false></textarea></label>
+<small>点击变量插入。支持加减乘除、括号和百分数。费率已换算为小数，15% 按 0.15 计算。</small>
+<div id=ruleTools></div>
+<small id=varHelp></small>
+</div>
+<div id=ruleCompare role=status></div>
+<small id=saveScope></small>
+<div class=row style="margin-top:14px"><button id=resetRule>恢复默认</button><span class=grow></span><button class=primary id=applyRule>保存并启用</button></div>
+</dialog>
 <div id=quote>输入采购价和重量，自动计算建议售价</div>
 <label>目标零售价（留空采用建议价）<input type=number id=override></label>
 <label id=mxLine>墨西哥本地段履约费 · MXN / 包裹<input id=mxLocal type=number min=0 step=".01" placeholder="按收货地填写，留空不计入"></label>
-<details><summary>运费、汇率与佣金</summary><small id=mxHint>中墨直邮按调整后价表计费。沿用实重与体积重（长宽高乘积 ÷ 8000 千克）取大。超过 15 千克部分按 195 MXN/kg 计算。请核对包装实测值和本地段费用。</small><div class=fields id=params></div></details>
+<details id=costPanel><summary>成本设置 · 运费、包装、汇率与佣金　<small id=costState></small></summary>
+<small>修改后立即试算，点保存后用于本机同币种的所有店铺。没有的费用填 0。</small>
+<h4>每件支出 · 人民币</h4>
+<div class=fields id=outlays></div>
+<small>包装和杂费随进货成本计入退货损耗，已含在采购价中的费用请勿重复填写。</small>
+<h4>物流费用</h4>
+<div class=fields id=logistics></div>
+<div id=mxHint>
+<small>计费重取实重与体积重中较大值。体积重（kg）= 长 × 宽 × 高（cm）÷ 系数。本地段费用在上方填写。</small>
+<details><summary>跨境运费表 · MXN / 包裹</summary>
+<small>按计费重选档，含右侧上限。超过 15 kg 的部分另算续重。</small>
+<div class=fields id=bandFields></div></details></div>
+<h4>汇率与费率</h4><div class=fields id=params></div>
+<small>买家运费是买家另外支付的金额，会从建议零售价扣除。广告费按每件填写。</small>
+<div class=row><button class=primary id=saveCosts>保存本机成本</button><button id=revertCosts>还原已保存</button><button id=factoryCosts>载入出厂值</button></div>
+<small role=status id=costNote></small>
+</details>
 </section>
 <section><h2>包装与提交</h2><div class=fields><label>长 cm<input id=L value=16></label><label>宽 cm<input id=W value=10></label><label>高 cm<input id=H value=30></label></div>
 <label>提交方式<select id=mode><option value=AS_DRAFT>创建 TikTok 店铺草稿（检查通过即提交）</option><option value=LISTING>正式上架</option></select></label>
@@ -158,7 +226,7 @@ input::file-selector-button{cursor:pointer;border:0;background:#eaeafa;color:#54
 <p id=message role=status style="color:#156553"></p>
 <details><summary>已有 Access Token？手动填写（可选）</summary><input id=tk type=password autocomplete=off placeholder="Access Token"><button id=manual>保存手动令牌</button></details></dialog>
 <dialog id=zoom><img id=big><button onclick="this.parentElement.close()">关闭预览</button></dialog>
-<div hidden id=loading><div style="text-align:center"><span id=busyText>正在处理…</span><button style="display:block;margin:12px auto;color:#154339" hidden id=batchStop>停止批量处理</button></div></div>
+<div hidden id=loading><div style="text-align:center"><span id=busyText>正在处理…</span><div role=status id=busyStage></div><small id=busyClock></small><button style="display:block;margin:12px auto;color:#154339" hidden id=batchStop>停止批量处理</button></div></div>
 <script>
 const glyphs={
  connect:'M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6M4 14a8 8 0 0 0 14 4l3-3m0 6v-6h-6',
@@ -186,8 +254,25 @@ function siteState(i,state){
  const el=$(i===4?'supplierLogin':'login'+i)
  el.dataset.state=state;el.textContent=([...marketplaces,'幸福街'][i])+' · '+(labels[state]||'待确认')
 }
+let stageTime=0,stageLabel=''
+function stage(label){
+ stageLabel=label;stageTime=Date.now()
+ set('busyStage',label);set('busyClock','')
+ if(label&&$('loading').hidden&&!$('config').open)set('status',label)
+}
+setInterval(()=>{
+ if(!stageLabel||$('loading').hidden)return
+ const elapsed=Math.floor((Date.now()-stageTime)/1000)
+ set('busyClock','本步骤已用 '+elapsed+' 秒'+(elapsed>=10?' · 等待响应中，请勿重复提交':''))
+},1000)
+async function timedImage(work){
+ let timer
+ try{return await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('图片读取超时，请检查文件并重试')),12000)})])}
+ finally{clearTimeout(timer)}
+}
 chrome.webview.addEventListener('message',e=>{
  if(typeof e.data==='string'){
+  if(e.data.startsWith('stage:')){stage(e.data.slice(6));return}
   if(e.data.startsWith('maint:')){maintenanceDone(JSON.parse(e.data.slice(6)));return}
   const raw=e.data,kind=raw.split(':',1)[0],i=kind==='pack'?4:Number(raw.split(':',2)[1])
   if(kind==='state')siteState(i,raw.split(':')[2])
@@ -199,10 +284,18 @@ chrome.webview.addEventListener('message',e=>{
   }
   return
  }
- const [ok,no]=queue.shift();e.data.error?no(Error(e.data.error)):ok(e.data.data)})
-function api(op,d={}){return new Promise((ok,no)=>{queue.push([ok,no]);chrome.webview.postMessage({op,...d})})}
+ const [ok,no,op]=queue.shift()
+ const message=e.data.error
+ if(message){
+  const context=['catalog','check','publish','matchCategory','attributes'].includes(op)?stageLabel:''
+  if(op==='publish'&&context.startsWith('已提交 ')){
+   ok(context.split('，')[0]+'，零售价待核对，请查看卖家中心，勿重复提交');return
+  }
+  no(Error((context?context+' · ':'')+message))
+ }else ok(e.data.data)})
+function api(op,d={}){return new Promise((ok,no)=>{queue.push([ok,no,op]);try{chrome.webview.postMessage({op,...d})}catch(e){queue.pop();no(Error('发送本地请求失败，请检查图片大小和可用内存'))}})}
 function need(b,m){if(!b)throw Error(m)}
-function task(id,fn){$(id).onclick=async()=>{try{$('loading').hidden=false;await fn()}catch(e){if($('config').open)set('message',e.message);else{set('status',e.message);alert(e.message)}}finally{$('loading').hidden=true}}}
+function task(id,fn){$(id).onclick=async()=>{try{$('loading').hidden=false;await fn()}catch(e){if($('config').open)set('message',e.message);else{set('status',e.message);alert(e.message)}}finally{stage('');$('loading').hidden=true}}}
 function opts(id,values,empty='请选择'){let el=$(id);el.replaceChildren(new Option(empty,''));for(let [k,n] of Object.entries(values))el.add(new Option(n,k))}
 function render(){
  $('strip').replaceChildren()
@@ -224,23 +317,200 @@ function render(){
  $('addMore').hidden=!pool.length||pics.length>=9
  set('note',pics.length+' / 9 张　·　候选 '+pool.length+' 张　·　拖动调整顺序，第一张为主图，单击查看原图')
 }
-const rates=['rate','fixed','fx','fee','ret','aff','ad','shipping']
-rates.forEach((k,i)=>{let l=document.createElement('label');l.textContent=['物流 ¥/kg','操作费 ¥','汇率','平台费 %','退货率 %','达人 %','广告费','买家运费'][i];let t=document.createElement('input');t.type='number';t.id=k;l.append(t);$('params').append(l)})
+let rulePrefs={MXN:'',USD:'',expression:''},previewSeq=0,ruleDelay
+let pricingMode='margin',goals={},advancedDraft=''
+const currencyName=()=>v('currency')==='MXN'?'比索':'美元'
+function describeRule(text){
+ if(!text||text===rulePrefs.expression)return ['margin',v('margin')||'0']
+ const compact=text.replace(/\s/g,'').replaceAll('×','*').replaceAll('÷','/')
+ let m=compact.match(/^综合成本\/\(1-平台费率-达人佣金率-(\d+(?:\.\d{1,2})?)%\)-买家运费$/)
+ if(m)return ['margin',m[1]]
+ m=compact.match(/^\(综合成本\+(\d+(?:\.\d{1,2})?)\)\/\(1-平台费率-达人佣金率\)-买家运费$/)
+ if(m)return ['profit',m[1]]
+ m=compact.match(/^综合成本\*\(1\+(\d+(?:\.\d{1,2})?)%\)-买家运费$/)
+ if(m)return ['markup',m[1]]
+ return ['advanced','']
+}
+function setRule(text){
+ $('formula').value=text||''
+ const [kind,value]=describeRule(v('formula'))
+ const label={margin:v('formula')?'目标毛利率 '+value+'%':'按目标毛利率定价 · 默认',profit:'每件赚 '+value+' '+currencyName(),markup:'成本加价 '+value+'%',advanced:'自定义公式'}[kind]
+ set('ruleLabel',label+(v('formula')!==rulePrefs[v('currency')]?' · 草稿设置':''))
+ $('ruleLabel').title=v('formula')||rulePrefs.expression
+ const hide=!!v('formula')&&!v('formula').includes('目标毛利率')
+ $('margin').parentElement.hidden=hide
+ $('costFields').style.gridTemplateColumns=hide?'1fr 1fr':''
+}
+async function loadRules(){
+ rulePrefs=await api('formulaDefaults')
+ costPrefs=await api('costDefaults')
+ buildCosts();defaults()
+ if(costPrefs.errors.length)alert(costPrefs.errors.join('、')+' 本机成本文件无法读取，已临时载入出厂值。请在提交前核对成本并重新保存。')
+ setRule(rulePrefs[v('currency')])
+}
+function editRule(){
+ const c=v('currency'),unit=currencyName()
+ set('ruleTitle','你想怎么定价？ · '+c)
+ set('varHelp','采购原价为人民币，汇率为'+(c==='MXN'?'比索 / 人民币':'人民币 / 美元')+'。其他金额均为'+unit+'。综合成本 = (采购成本 + 运费 + 包装及杂费) ÷ (1 − 退货率) + 广告费。')
+ set('saveScope','保存后用于所有'+unit+'商品和批量上品。手动售价和单个 SKU 改价优先。')
+ const [kind,value]=describeRule(v('formula'))
+ goals={margin:v('margin')||'0',markup:'30',profit:c==='MXN'?'50':'3'}
+ if(kind!=='advanced')goals[kind]=value
+ advancedDraft=v('formula')||rulePrefs.expression
+ $('formulaEditor').showModal()
+ pickMode(kind)
+}
+function pickMode(mode){
+ pricingMode=mode
+ const advanced=mode==='advanced'
+ $('advancedRule').hidden=!advanced;$('easyRule').hidden=advanced
+ $('advancedToggle').hidden=advanced
+ for(const [id,k] of [['presetProfit','profit'],['presetMarkup','markup'],['presetDefault','margin']])$(id).setAttribute('aria-pressed',String(mode===k))
+ if(advanced){ruleText(advancedDraft);return}
+ $('goal').value=goals[mode]
+ set('goalLabel',{profit:'每卖一件，想赚',margin:'希望毛利率达到',markup:'在综合成本上加价'}[mode])
+ set('goalUnit',mode==='profit'?currencyName():'%')
+ updateGoal()
+}
+function updateGoal(){
+ const n=v('goal'),unit=currencyName()
+ goals[pricingMode]=n
+ const ok=/^\d{1,8}(\.\d{1,2})?$/.test(n)
+ const blocked=pricingMode==='margin'&&+n + +v('fee') + +v('aff')>=100
+ if(!ok||blocked){
+  set('ruleExplain','')
+  ruleText('')
+  set('ruleCompare',blocked?'毛利率、平台费率和达人佣金率相加必须低于 100%。':'请输入非负数字，最多保留两位小数。')
+  return
+ }
+ if(pricingMode==='margin'){
+  set('ruleExplain','每收 100 '+unit+'（含买家运费），预计留下 '+n+' '+unit+'毛利。')
+  ruleText(+n===+(v('margin')||0)&&!v('formula')?rulePrefs.expression:rulePrefs.expression.replace('目标毛利率',n+'%'))
+ }else if(pricingMode==='profit'){
+  set('ruleExplain','算上进货和运费，再扣除平台费、达人佣金等，每件预计留下 '+n+' '+unit+'。')
+  ruleText('(综合成本 + '+n+') / (1 - 平台费率 - 达人佣金率) - 买家运费')
+ }else{
+  set('ruleExplain','成本 100 '+unit+'时，商品加买家运费共收 '+(100+Number(n)).toFixed(2)+' '+unit+'，还要从中扣除平台费和达人佣金。')
+  ruleText('综合成本 × (1 + '+n+'%) - 买家运费')
+ }
+}
+$('editRule').onclick=editRule
+$('cancelRule').onclick=()=>$('formulaEditor').close()
+function ruleText(text){$('expr').value=text;previewRule()}
+$('goal').oninput=updateGoal
+$('presetDefault').onclick=()=>pickMode('margin')
+$('presetMarkup').onclick=()=>pickMode('markup')
+$('presetProfit').onclick=()=>pickMode('profit')
+$('advancedToggle').onclick=()=>{if(!v('formula')||describeRule(v('formula'))[0]!=='advanced')advancedDraft=v('expr')||rulePrefs.expression;pickMode('advanced')}
+for(const name of ['综合成本','采购成本','运费','包装及杂费','广告费','买家运费','平台费率','达人佣金率','目标毛利率','退货率','采购原价','汇率','计费克重','+','-','×','÷','(',')','%']){
+ const btn=document.createElement('button');btn.textContent=name
+ btn.onclick=()=>{const el=$('expr');el.setRangeText(name,el.selectionStart,el.selectionEnd,'end');el.focus();advancedDraft=v('expr');previewRule()}
+ $('ruleTools').append(btn)
+}
+function previewRule(){
+ const serial=++previewSeq
+ clearTimeout(ruleDelay);$('applyRule').disabled=true
+ const x={...form(),override:'',formula:v('expr')}
+ const show=(msg,bad)=>{if(serial===previewSeq){set('ruleCompare',msg);$('ruleCompare').dataset.bad=bad;$('applyRule').disabled=bad}}
+ if(!x.formula)return show('请输入公式，或点击「恢复默认」。',true)
+ ruleDelay=setTimeout(async()=>{
+  try{
+   const r=await api('formulaPreview',{x})
+   if(serial!==previewSeq)return
+   const sample=(!x.price||!x.grams)?'示例 · 采购 ¥'+(x.price||40)+'，重量 '+(x.grams||400)+' g':'当前商品'
+   show('',false)
+   const note=document.createElement('small')
+   note.textContent=sample+' · 金额单位为'+currencyName()+(x.currency==='MXN'&&!x.mxLocal?' · 未计墨西哥本地运费':'')
+   const nums=document.createElement('div');nums.id='ruleNumbers'
+   for(const [k,val] of [['建议零售价',r.suggested],[+r.profit<0?'每件预计亏损':'每件预计赚',r.profit],['预计毛利率',r.margin+'%']]){
+    const cell=document.createElement('div'),b=document.createElement('b')
+    b.textContent=val;if(val.startsWith('-'))b.className='loss'
+    cell.append(k,b);nums.append(cell)
+   }
+   const breakdown=document.createElement('div');breakdown.id='ruleDetails'
+   breakdown.textContent='收入（含买家运费） '+r.received+' − 综合成本 '+r.expense+' − 平台费及佣金 '+r.charges
+   const warning=document.createElement('small')
+   warning.textContent=(r.original!==r.suggested?'默认算法建议价 '+r.original+'。 ':'')+(+r.profit<0?'此价格预计亏损，请检查加价比例。 ':'')+(v('override')?'当前有手动售价，清空后建议价才会生效。':'')
+   const costs=document.createElement('small');costs.textContent='综合成本包括进货、物流、包装及杂费、退货损耗和广告费。'
+   $('ruleCompare').append(note,nums,breakdown,costs,warning)
+  }catch(e){show(e.message,true)}
+ },150)
+}
+$('expr').oninput=()=>{advancedDraft=v('expr');previewRule()}
+async function applyRule(reset){
+ const x=form(),c=x.currency
+ x.formula=reset||v('expr')===rulePrefs.expression?'':v('expr')
+ $('applyRule').disabled=$('resetRule').disabled=true
+ try{
+  await api('formulaSave',{x})
+  rulePrefs[c]=x.formula
+  if(c===v('currency')){setRule(x.formula);await calc()}
+  $('formulaEditor').close()
+ }catch(e){set('ruleCompare',e.message);$('ruleCompare').dataset.bad=true}
+ finally{$('applyRule').disabled=$('resetRule').disabled=false}
+}
+$('applyRule').onclick=()=>applyRule(false)
+$('resetRule').onclick=()=>applyRule(true)
+let costPrefs
+const rates=['mxLocal']
+const keys=['currency','formula','price','grams','margin','override','model','pid','title','desc','colors','sizes','brand','L','W','H','category']
+function buildCosts(){
+ function add(group,k,name){
+  const label=document.createElement('label'),input=document.createElement('input')
+  label.textContent=name;input.type='number';input.id=k;input.step='any';input.min='0';input.required=true
+  label.append(input);$(group).append(label);rates.push(k)
+ }
+ for(const [k,name] of Object.entries({domesticCny:'国内配送 ¥',packCny:'包装费 ¥',otherCny:'其他杂费 ¥'}))add('outlays',k,name)
+ for(const [k,name] of Object.entries({rate:'物流 ¥ / kg',fixed:'操作费 ¥',divisor:'体积重系数',overKg:'续重 MXN / kg'}))add('logistics',k,name)
+ let last=0
+ for(const g of costPrefs.bands){add('bandFields','band'+g,last+'–'+g/1000+' kg');last=g/1000}
+ for(const [k,name] of Object.entries({fx:'汇率',fee:'平台费 %',ret:'退货率 %',aff:'达人佣金 %',ad:'广告费',shipping:'买家运费'}))add('params',k,name)
+ keys.push(...rates)
+ for(const k of rates)$(k).oninput=()=>{costStatus();clearTimeout(timer);timer=setTimeout(calc,250)}
+}
+function costStatus(note=''){
+ const currency=v('currency'),dirty=rates.some(k=>v(k)!==costPrefs.saved[currency][k])
+ set('costState',currency+(dirty?' · 临时值':' · 本机默认'))
+ set('costNote',note||(dirty?'当前值与本机默认不同。切换币种或重启将使用已保存值。':''))
+}
 function showTariff(){
  const mx=v('currency')==='MXN'
  $('mxLine').hidden=$('mxHint').hidden=!mx
  for(const k of ['rate','fixed'])$(k).parentElement.hidden=mx
+ for(const k of ['divisor','overKg'])$(k).parentElement.hidden=!mx
  $('fx').parentElement.firstChild.nodeValue=mx?'比索 / 人民币':'人民币 / 美元'
- $('fx').title=mx?'比索 / 人民币':'人民币 / 美元'
+ $('ad').parentElement.firstChild.nodeValue='广告费 '+v('currency')
+ $('shipping').parentElement.firstChild.nodeValue='买家运费 '+v('currency')
+ costStatus()
 }
-function defaults(){showTariff();grid();let us=v('currency')==='USD';rates.forEach((k,i)=>$(k).value=(us?[108,18,6.7,11,10,0,0,0]:[0,0,2.98,11,0,0,0,0])[i]);$('override').value='';$('fx').parentElement.firstChild.nodeValue=us?'人民币 / 美元':'比索 / 人民币';$('fx').title=us?'人民币 / 美元':'比索 / 人民币';calc()}
-const keys=['currency','mxLocal','price','grams','margin','override',...rates,'model','pid','title','desc','colors','sizes','brand','L','W','H','category']
+function useCosts(source){
+ for(const k of rates)$(k).value=source[v('currency')][k]
+ showTariff();calc()
+}
+async function saveCosts(){
+ const currency=v('currency')
+ for(const k of rates)if(!$(k).checkValidity()){
+  if($(k).closest('#bandFields'))$('bandFields').parentElement.open=true
+  $(k).reportValidity();return
+ }
+ const x={currency,...Object.fromEntries(rates.map(k=>[k,v(k)]))}
+ costPrefs.saved[currency]=await api('costSave',{x})
+ costStatus('已保存 '+currency+' 成本。其他币种和已有草稿不变。')
+ await calc()
+}
+task('saveCosts',saveCosts)
+$('revertCosts').onclick=()=>useCosts(costPrefs.saved)
+$('factoryCosts').onclick=()=>useCosts(costPrefs.factory)
+function defaults(){
+ if(!costPrefs)return
+ setRule(rulePrefs[v('currency')]);$('override').value='';useCosts(costPrefs.saved);grid()
+}
 function form(){return Object.fromEntries(keys.map(k=>[k,v(k)]))}
 function product(){return {...form(),english,pics,link:sourceLink,sizes:v('sizes').split(/[,，、\s]+/).filter(Boolean)}}
 async function calc(){
- let x=form();try{let r=await api('price',{x});if(['price','currency','override','grams','margin','L','W','H','mxLocal',...rates].some(k=>v(k)!==x[k]))return;basePrice=r.amount;updatePrices();$('quote').style.color=+r.profit<0?'#b6372a':'';set('quote',(+r.profit<0?'注意 · 预计亏损\n':'')+'目标零售价 '+x.currency+' '+r.amount+'　·　建议零售价 '+r.suggested+'\n试算毛利 '+r.profit+'　 /　'+r.margin+'%\n'+(x.currency==='MXN'?'国内配送 ¥'+r.domesticCny+'（MX$'+r.domestic+'）\n跨境段 MX$'+r.cross+' · '+(x.mxLocal?'本地段 MX$'+r.local:'未计本地段，请填写')+'\n物流合计 MX$':'预估物流 ¥')+r.freight+' · 计费重 '+r.billable+' g')}catch(e){basePrice='';updatePrices();set('quote',!x.price?'填写采购价后自动试算零售价和毛利':e.message)}
+ let x=form();try{let r=await api('price',{x});if(['price','currency','formula','override','grams','margin','L','W','H',...rates].some(k=>v(k)!==x[k]))return;basePrice=r.amount;updatePrices();$('quote').style.color=+r.profit<0?'#b6372a':'';set('quote',(+r.profit<0?'注意 · 预计亏损\n':'')+'目标零售价 '+x.currency+' '+r.amount+'　·　建议零售价 '+r.suggested+'\n试算毛利 '+r.profit+'　 /　'+r.margin+'%\n'+(x.currency==='MXN'?'国内配送 ¥'+r.domesticCny+'（MX$'+r.domestic+'）\n跨境段 MX$'+r.cross+' · '+(x.mxLocal?'本地段 MX$'+r.local:'未计本地段，请填写')+'\n物流合计 MX$':'预估物流 ¥')+r.freight+' · 计费重 '+r.billable+' g'+(+r.extras?'\n包装及杂费 '+x.currency+' '+r.extras:''))}catch(e){basePrice='';updatePrices();set('quote',!x.price?'填写采购价后自动试算零售价和毛利':e.message)}
 }
-for(let k of ['price','grams','margin','override','L','W','H','mxLocal',...rates])$(k).oninput=()=>{clearTimeout(timer);timer=setTimeout(calc,250)}
+for(let k of ['price','grams','margin','override','L','W','H'])$(k).oninput=()=>{clearTimeout(timer);timer=setTimeout(calc,250)}
 function clearAttrs(){for(let k of ['L','W','H','chart','color','size','category'])mark($(k),false);attributesList=[];refreshLists();dimRequired=chartRequired=false;$('optionalProps').replaceChildren();$('extra').hidden=true;set('chartLabel','厂家尺码表');schema='';props=[];$('properties').replaceChildren();opts('color',{});opts('size',{});set('rule','');$('chart').value=''}
 function clearStore(){showPending();loadedShop='';$('retryShop').hidden=true;cats={};$('categories').replaceChildren();$('category').value='';opts('warehouse',{});clearAttrs();$('mode').selectedIndex=0;$('brand').value='无品牌'}
 function auth(){return {shop:v('shop'),currency:v('currency')}}
@@ -317,6 +587,7 @@ async function refreshShops(startup=false){
  lockMarket(true)
  if(!shops.length)opts('shop',{},'正在加载店铺…')
  try{
+  stage('正在读取授权店铺列表')
   const rows=await api(startup?'startupShops':'shops')
   if(request!==shopRequest)return
   loadFailed=false
@@ -343,15 +614,17 @@ async function refreshShops(startup=false){
   loadFailed=true
   if(!shops.length)opts('shop',{},'加载失败，请刷新')
   set('status',e.message+'。请点击「刷新店铺」重试。')
- }finally{if(request===shopRequest)lockMarket(false)}
+ }finally{if(request===shopRequest){stage('');lockMarket(false)}}
 }
 $('connect').onclick=()=>refreshShops()
 $('retryShop').onclick=()=>$('shop').onchange()
 $('shop').onchange=async()=>{
  lockMarket(true);$('loading').hidden=false
- try{await loadStore()}finally{lockMarket(false);$('loading').hidden=true}
+ set('busyText','切换店铺')
+ try{await loadStore()}finally{stage('');set('busyText','正在处理…');lockMarket(false);$('loading').hidden=true}
 }
 async function loadStore(){
+ stage('正在切换店铺与币种')
  showPending()
  const s=shops.find(a=>a.id===v('shop')),same=!!s&&loadedShop===s.id
  const oldWarehouse=v('warehouse'),oldCat=v('category').split(' · ').at(-1),oldMarket=v('currency')
@@ -364,6 +637,7 @@ async function loadStore(){
  try{
   let warning=''
   try{await api('lastShop',{id:s.id})}catch(e){warning='未能保存默认店铺。'}
+  stage('正在加载类目和仓库')
   let r=await api('catalog',auth())
   if(v('shop')!==s.id||currency!==v('currency'))return
   loadedShop=s.id
@@ -383,9 +657,11 @@ async function loadStore(){
  if(!Object.keys(cats).length||!v('title')||!pics.length)return
  if(same&&schema===oldCat&&cats[oldCat])return
  try{
+  stage('正在匹配当前商品的上架类目')
   const id=oldMarket===currency&&cats[oldCat]?oldCat:await api('matchCategory',{title:v('title'),cats})
   if(id&&cats[id]){
    $('category').value=cats[id]+' · '+id
+   stage('正在读取并补全当前商品属性')
    await attributes(true)
   }else set('rule','未匹配到正式类目，请搜索并选择。')
  }catch(e){set('rule','类目或属性补全失败：'+e.message)}
@@ -441,7 +717,7 @@ async function read(f){
 const squarePics=new Set()
 function squares(images){return images.flatMap((p,i)=>squarePics.has(p)?[i]:[])}
 async function preview(p,maxEdge=1024){
- let im=new Image();im.src=p;await im.decode()
+ let im=new Image();im.src=p;await timedImage(im.decode())
  if(im.naturalWidth===im.naturalHeight)squarePics.add(p)
  let c=document.createElement('canvas'),s=Math.min(1,(typeof maxEdge==="number"&&maxEdge>100?maxEdge:1024)/Math.max(im.width,im.height))
  c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s))
@@ -450,7 +726,7 @@ async function preview(p,maxEdge=1024){
 }
 let supplierFacts={},packEvidence=[],specPics=[],english={}
 async function extractDetail(p,box){
- const im=new Image();im.src=p;await im.decode()
+ const im=new Image();im.src=p;await timedImage(im.decode())
  const [i,l,t,r,b]=box,w=Math.floor((r-l)*im.naturalWidth/1000),h=Math.floor((b-t)*im.naturalHeight/1000)
  if(Math.min(w,h)<300||Math.max(w,h)>Math.min(w,h)*2.5)return null
  const c=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(w,h))
@@ -621,7 +897,15 @@ function populate(x){
  details=x.details||[];colorPics=x.colorPics||{};mediaPool=[...new Set([...details,...Object.values(colorPics)])];set('mediaMessage','')
  english=x.english||{};supplierFacts=x.facts||{};packEvidence=x.evidence||[];specPics=[];squarePics.clear();resetGrid();lastMarket=x.currency||v("currency");localColors=x.localColors||{};localSizes=x.localSizes||{};edits=x.edits||{}
  clearAttrs();$('feed').value='';$('mode').selectedIndex=0
- for(let k of keys)if(k in x||!['currency','margin','mxLocal',...rates].includes(k))$(k).value=x[k]??''
+ if(x.currency){
+  x={...x}
+  for(const k of rates){
+   $(k).value=costPrefs.factory[x.currency][k]
+   if(x[k]===''&&['rate','fixed','fee','ret','aff','ad','shipping'].includes(k))x[k]='0'
+  }
+ }
+ for(let k of keys)if(k in x||!['currency','margin',...rates].includes(k))$(k).value=x[k]??''
+ setRule(x.currency?(x.formula||''):rulePrefs[v('currency')])
  set('chartStatus','墨西哥码默认按欧码估算，厂家对照优先，可手改。');set('packInfo','');$('brand').value=x.brand||'无品牌';$('L').value=x.L||16;$('W').value=x.W||10;$('H').value=x.H||30;$('grams').value=x.grams||400;sourceLink=x.link||'';$('link').value=sourceLink
  showTariff();pool=[...new Set(x.pics)];pics=pool.slice(0,9);render();showMedia();calc();grid()
  set('status','已载入图片，未经 AI 检查时请自行核对中文、水印和清晰度。')
@@ -657,7 +941,7 @@ async function marketImport(site,link,resumed){
  const images=[],converted=new Map()
  for(const p of item.pics){
   try{
-   const im=new Image();im.src=p;await im.decode()
+   const im=new Image();im.src=p;await timedImage(im.decode())
    if(Math.min(im.width,im.height)<300)continue
    const original=/^data:image\/(jpeg|png);/.test(p)?p:await preview(p,3000)
    converted.set(p,original)
@@ -777,7 +1061,7 @@ function batchRow(pid,shop,link){
  msg.className='grow';msg.style.whiteSpace='pre-wrap';btn.textContent='打开检查';btn.disabled=true
  btn.onclick=async()=>{
   $('loading').hidden=false
-  try{await openBatch(pid,shop)}catch(e){set('status',e.message)}finally{$('loading').hidden=true}
+  try{await openBatch(pid,shop)}catch(e){set('status',e.message)}finally{stage('');$('loading').hidden=true}
  }
  const retry=document.createElement('button')
  retry.textContent='单款重试';retry.hidden=true;retry.title='重新采集并生成本机草稿，可能产生 AI 费用'
@@ -787,7 +1071,7 @@ function batchRow(pid,shop,link){
    $('loading').hidden=false
    await startJobs([[pid,link]],false,true)
    row.remove()
-  }catch(e){set('status',e.message)}finally{$('loading').hidden=true}
+  }catch(e){set('status',e.message)}finally{stage('');$('loading').hidden=true}
  }
  row.append(pid,msg,retry,btn);$('batchRows').append(row)
  return (text,available=false,again=false)=>{retry.hidden=!again||!link;msg.textContent=text;btn.disabled=!available}
@@ -824,13 +1108,13 @@ async function processBatch(items,store,shop,run=importLink,save=batchSnapshot,s
   const blocked=new Set(jobs.filter(j=>j.wait).map(j=>j.site))
   const index=jobs.findIndex(j=>!j.wait&&(!blocked.has(j.site)||j.result!==undefined))
   if(index<0){
-   set('busyText','等待平台验证或读取规格 · '+[...blocked].join('、')+' · 完成后自动继续')
+   stage('');set('busyText','等待平台验证或读取规格 · '+[...blocked].join('、')+' · 完成后自动继续')
    await Promise.race(jobs.map(j=>j.wait).filter(Boolean))
    continue
   }
   const j=jobs.splice(index,1)[0],{pid,link,row,site}=j
   let saved=false
-  set('busyText',site+' · '+pid+' · 剩余 '+(jobs.length+1)+' 款'+(blocked.size?' · '+[...blocked].join('、')+' 待验证':''))
+  stage('');set('busyText',site+' · '+pid+' · 剩余 '+(jobs.length+1)+' 款'+(blocked.size?' · '+[...blocked].join('、')+' 待验证':''))
   try{
    need(shop===v('shop'),'店铺已改变')
    await run(link,j.result)
@@ -888,7 +1172,7 @@ task('resumeJobs',()=>startJobs(batchInput(Object.values(remaining(v('shop'))).m
 task('save',async()=>{need(pics.length,'请选择图片');if(confirm('保存当前商品并替换上次本机草稿？'))set('status',await api('draft',{data:{...form(),supply,sourceColors,facts:supplierFacts,english,pics,details,colorPics,link:sourceLink,localColors,localSizes,edits:Object.fromEntries(rowList.map(([k])=>[k,{price:edits[k].price}]))}}))})
 function adaptDraft(x){
  if(!v('shop')||x.currency===v('currency'))return x
- const local={...x,currency:v('currency'),override:'',edits:{},localColors:{},localSizes:{},category:''}
+ const local={...x,currency:v('currency'),formula:rulePrefs[v('currency')],override:'',edits:{},localColors:{},localSizes:{},category:''}
  for(const k of rates)local[k]=v(k)
  return local
 }
@@ -915,7 +1199,7 @@ document.addEventListener('input',e=>{if(e.target.value)mark(e.target,false)})
 $('bottom').onclick=()=>$('submit').click()
 async function prepareImage(src,label,chart=false){
  const im=new Image();im.src=src
- try{await im.decode()}catch{throw Error(label+' 无法读取，请更换图片')}
+ try{await timedImage(im.decode())}catch{throw Error(label+' 无法读取，请更换图片')}
  const w=im.naturalWidth,h=im.naturalHeight,min=chart?1024:300,max=chart?20000:4000
  need(Math.min(w,h)>=min,label+' 为 '+w+'×'+h+'，短边至少需要 '+min+' 像素，请更换图片')
  if(Math.max(w,h)<=max)return src
@@ -926,15 +1210,19 @@ async function prepareImage(src,label,chart=false){
  return canvas.toDataURL('image/jpeg',.94)
 }
 function approveSubmission(mode,summary){return mode==='AS_DRAFT'||confirm([...summary,'确认正式上架？商品可能立即销售。'].join('\n'))}
-task('submit',()=>submitItem(false))
+task('submit',async()=>{
+ set('busyText','检查并提交到店铺')
+ try{await submitItem(false)}finally{stage('');set('busyText','正在处理…')}
+})
 async function submitItem(batch){
+ stage('正在检查商品资料和图片')
  need(titleLength(),'请将标题调整到标注的字符范围，可点击 AI 优化标题')
  need(pics.length,'请至少选择一张商品主图')
  let missing=highlight()
  if(missing.length){missing[0].scrollIntoView({block:'center'});throw Error('请补齐标红的 '+missing.length+' 项资料，类目必须选择店铺的正式选项')}
  let cat=category();need(schema===cat,'请先读取当前类目字段')
  let file=$('chart').files[0],x=product()
- let d={...auth(),cat,x,chart:chartSupported?(file?await read(file):v('currency')==='MXN'?chartImage():''):'',dims:[v('L'),v('W'),v('H')],brand:v('brand'),warehouse:v('warehouse'),mode:v('mode'),feed:v('feed'),size:v('size'),color:v('color'),props:Object.fromEntries(props.map(([k,t])=>[k,t.value])),...skuData()}
+ let d={...auth(),cat,x,chart:chartSupported?(file?await timedImage(read(file)):v('currency')==='MXN'?chartImage():''):'',dims:[v('L'),v('W'),v('H')],brand:v('brand'),warehouse:v('warehouse'),mode:v('mode'),feed:v('feed'),size:v('size'),color:v('color'),props:Object.fromEntries(props.map(([k,t])=>[k,t.value])),...skuData()}
  d.details=[];d.colorPics={}
  for(const pic of details)d.details.push(await preview(pic))
  for(const color of new Set(rowList.filter(([k])=>d.limits[k]>0).map(row=>row[1]))){
@@ -944,12 +1232,15 @@ async function submitItem(batch){
  x.pics=[...x.pics]
  for(let i=0;i<x.pics.length;i++)x.pics[i]=await prepareImage(x.pics[i],'商品图第 '+(i+1)+' 张')
  if(d.chart)d.chart=await prepareImage(d.chart,'尺码表',true)
+ stage('正在核对 SKU 零售价')
  const liveQuote=await api('price',{x:form()})
  if(basePrice!==liveQuote.amount){basePrice=liveQuote.amount;updatePrices();await calc();throw Error('零售价刚刚更新，请核对规格表后再次提交')}
+ stage('正在检查店铺权限和库存')
  let r=await api('check',d)
  if(batch)need(d.mode==='AS_DRAFT'&&!batchStopping,'批量已停止，未提交')
  const guesses=props.filter(([k,t])=>t.dataset.inferred&&t.value&&!t.parentElement.hidden).map(([k,t])=>t.dataset.origin+' · '+t.dataset.inferred+' · '+(t.selectedOptions?.[0]?.textContent||t.value))
  if(approveSubmission(d.mode,[r.name,x.title,...(guesses.length?['请核对以下建议项',...guesses]:[]),x.currency+' '+r.amount+' · 最低单件试算毛利 '+r.profit,r.count+' 个规格，共 '+r.units+' 件，跳过 '+r.skip+' 组'])){
+  stage('正在复核上架资料')
   let result=await api('publish',{...d,sig:r.sig});set('status',result);if(!batch)$('status').scrollIntoView({block:'center'})
   return result
  }
@@ -1151,6 +1442,17 @@ async function smoke(){
  try{
   await startupReady
   need(environment?.offline&&v('proxyMode')==='system'&&$('versionTag').textContent.startsWith('v'),'离线自检')
+  let recovered=false
+  const oldLoad=loadStore
+  loadStore=async()=>{try{await api('stallTest')}catch(e){recovered=e.message.includes('超时')&&stageLabel==='离线超时测试'}}
+  try{await $('shop').onchange()}finally{loadStore=oldLoad}
+  need(recovered&&$('loading').hidden&&!$('shop').disabled&&!stageLabel,'超时恢复与解除遮罩')
+  need((await api('startupShops'))[0].id==='mock','服务重启并接收新请求')
+  let stalled=false
+  const realSubmit=submitItem
+  submitItem=async()=>{try{await api('publish',{simulateStall:true})}catch(e){stalled=e.message.includes('超时')&&e.message.includes('不会自动重发')}}
+  try{await $('submit').onclick()}finally{submitItem=realSubmit}
+  need(stalled&&$('loading').hidden&&!stageLabel&&!!(await api('startupShops')),'模拟提交超时后恢复')
   maintenanceDone({rows:[['测试','HTTP 401 · 可达，未发送凭据']]})
   need($('netResult').textContent.includes('401'))
   need(shops.length===1&&v('shop')==='mock'&&v('currency')==='MXN'&&v('warehouse')==='3')
@@ -1170,6 +1472,38 @@ async function smoke(){
   need(v('grams')==='400')
   const quoteTest=await api('price',{x:{...form(),price:40}})
   need(quoteTest.freight==='152.70'&&quoteTest.amount==='367.44'&&v('brand')==='无品牌')
+  $('domesticCny').value='20';$('band600').value='110';$('packCny').value='2'
+  await saveCosts()
+  need((await api('costDefaults')).saved.MXN.band600==='110','重新读取本机费率')
+  const changed=await api('price',{x:{...form(),price:40}})
+  need(changed.freight==='169.60'&&changed.extras==='5.96','成本重算')
+  $('currency').value='USD';defaults()
+  need(v('domesticCny')==='0'&&v('packCny')==='0'&&v('rate')==='108')
+  $('currency').value='MXN';defaults()
+  need(v('domesticCny')==='20'&&v('band600')==='110')
+  $('factoryCosts').click();need(v('band600')==='108')
+  $('revertCosts').click();need(v('band600')==='110')
+  $('factoryCosts').click();await saveCosts()
+  editRule();need($('advancedRule').hidden&&v('goal')==='15')
+  $('presetProfit').click();need(v('goal')==='50'&&v('expr').includes('+ 50'))
+  await new Promise(done=>setTimeout(done,450))
+  need($('ruleNumbers').textContent.includes('50.00'),'固定毛利预览')
+  await applyRule(false);editRule()
+  need(pricingMode==='profit'&&v('goal')==='50','重新打开定价')
+  $('presetDefault').click();$('goal').value='20';updateGoal()
+  need(describeRule(v('expr')).join(',')==='margin,20')
+  $('goal').value='90';updateGoal();need($('applyRule').disabled)
+  $('goal').value='-1';updateGoal();need($('applyRule').disabled)
+  $('presetMarkup').click();need(v('goal')==='30')
+  $('advancedToggle').click();need(!$('advancedRule').hidden)
+  ruleText('综合成本 × 1.3')
+  await new Promise(done=>setTimeout(done,400))
+  need(!$('applyRule').disabled&&$('ruleCompare').textContent.includes('353.47'),'新公式预览')
+  await applyRule(false)
+  need((await api('formulaDefaults')).MXN==='综合成本 × 1.3'&&form().formula==='综合成本 × 1.3','公式保存')
+  need((await api('price',{x:{...form(),price:40}})).amount==='353.47')
+  editRule();await applyRule(true)
+  need(!form().formula&&!(await api('formulaDefaults')).MXN)
   const boxTest=await api('price',{x:{...form(),price:40,L:30,W:20,H:10}})
   need(boxTest.freight==='189.70'&&boxTest.billable==='750')
   const original=api
@@ -1345,7 +1679,8 @@ async function initMaintenance(){
  if(!environment.offline)runMaintenance('check')
 }
 initMaintenance().catch(e=>set('updateInfo',e.message))
-defaults();render();const startupReady=refreshShops(true)
+render();$('editRule').disabled=true
+const startupReady=loadRules().then(()=>{$('editRule').disabled=false;return refreshShops(true)}).catch(e=>{set('status',e.message);return refreshShops(true)})
 </script></html>
 
 
