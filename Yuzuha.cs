@@ -80,12 +80,13 @@ partial class Yuzuha:Form {
   if(!login&&!System.Text.RegularExpressions.Regex.IsMatch(link,@"^https://[a-zA-Z0-9-]+\.sooxie\.com/detail/[0-9]+$")){PackResult("invalid");return;}
   string id=login?"":new Uri(link).Segments[2];
   var w=new Form {Text="Yuzuha · 幸福街",Width=1180,Height=820,StartPosition=FormStartPosition.CenterParent,Icon=this.Icon};
-  supplier=w;++epochs[4];State(4,"unknown");
+  supplier=w;++epochs[4];
   var browser=new WebView2 {Dock=DockStyle.Fill};
   var line=new FlowLayoutPanel{Dock=DockStyle.Top,Height=50};
   var back=new Button{Text=login?"登录完成，关闭":"已登录，继续下载",Width=165,Height=38};
-  var msg=new Label{Text="请直接在幸福街官网登录，如有保持登录选项请勾选。",AutoSize=true,Padding=new Padding(5,10,0,0)};
-  line.Controls.Add(back);line.Controls.Add(msg);w.Controls.Add(browser);w.Controls.Add(line);
+  var signIn=new Button{Text="前往登录",Width=110,Height=38,Visible=login,Enabled=false};
+  var msg=new Label{Text=login?"正在检查幸福街登录状态…":"正在读取商品…",AutoSize=true,Padding=new Padding(5,10,0,0)};
+  line.Controls.Add(back);line.Controls.Add(signIn);line.Controls.Add(msg);w.Controls.Add(browser);w.Controls.Add(line);
   bool done=false,downloading=false,clicked=false,waiting=false;
   var timer=new Timer{Interval=28000};
   Action<string> finish=result=>{
@@ -94,7 +95,7 @@ partial class Yuzuha:Form {
    if(!w.IsDisposed)w.Close();
    if(!login){if(result.StartsWith(id+"_"))State(4,"in");PackResult(result);}
   };
-  w.FormClosed+=delegate{supplier=null;if(login&&!IsDisposed)BeginInvoke(new Action(async delegate{await Probe(4);}));if(!done){done=true;timer.Dispose();if(!login)PackResult("cancel");}};
+  w.FormClosed+=delegate{supplier=null;if((login||!done)&&!IsDisposed&&!Disposing)BeginInvoke(new Action(async delegate{await Probe(4);}));if(!done){done=true;timer.Dispose();if(!login)PackResult("cancel");}};
   Action<string> show=message=>{
    if(done)return;timer.Stop();waiting=true;msg.Text=message;State(4,"verify");Notify("defer:4");
    if(!w.Visible)w.Show(this);
@@ -106,6 +107,7 @@ partial class Yuzuha:Form {
    IntPtr windowHandle=w.Handle,viewHandle=browser.Handle;
    await browser.EnsureCoreWebView2Async(env);
    var b=browser.CoreWebView2;b.Settings.IsWebMessageEnabled=false;
+   signIn.Click+=delegate{b.Navigate("https://sooxie.com/user/login");};
    b.NavigationStarting+=(sender,e)=>{
     Uri uri;
     if(!Uri.TryCreate(e.Uri,UriKind.Absolute,out uri)||uri.Scheme!="https"||!(uri.Host=="sooxie.com"||uri.Host.EndsWith(".sooxie.com")||(!login&&clicked&&uri.Host=="file.xiecdn.com")))e.Cancel=true;
@@ -115,7 +117,19 @@ partial class Yuzuha:Form {
    b.NavigationCompleted+=async(sender,e)=>{
     if(done||downloading)return;
     if(!login&&waiting&&e.IsSuccess&&b.Source.TrimEnd('/')==link){waiting=false;clicked=false;timer.Start();}
-    if(login||waiting){if(!e.IsSuccess)msg.Text="幸福街连接中断，请检查网络后刷新。";return;}
+    if(login){
+     signIn.Enabled=true;
+     if(!e.IsSuccess){msg.Text="幸福街连接中断，请检查网络后刷新。";return;}
+     try{
+      string status=await Inspect(b);
+      if(w.IsDisposed||done)return;
+      if(status!="unknown")State(4,status);
+      signIn.Visible=status!="in"&&!new Uri(b.Source).AbsolutePath.StartsWith("/user/login");
+      msg.Text=status=="in"?"幸福街已登录，可直接关闭。":status=="out"?"请在官网完成登录，如有保持登录选项请勾选。":"请查看官网显示的登录状态。";
+     }catch{}
+     return;
+    }
+    if(waiting){if(!e.IsSuccess)msg.Text="幸福街连接中断，请检查网络后刷新。";return;}
     if(!e.IsSuccess){if(!clicked)finish("network");return;}
     if(b.Source.TrimEnd('/')!=link){
      show("请完成幸福街登录或网站验证，再点击继续下载。");return;
@@ -150,11 +164,12 @@ partial class Yuzuha:Form {
     if(login){finish("");return;}
     waiting=false;clicked=false;timer.Start();msg.Text="正在返回商品并下载…";b.Navigate(link);
    };
-   if(login){w.Show(this);b.Navigate("https://sooxie.com/user/login");}
+   if(login){w.Show(this);b.Navigate(homes[4]);}
    else{timer.Start();b.Navigate(link);}
   }catch{if(login)MessageBox.Show("无法打开幸福街，请检查 WebView2。");finish("network");}
  }
  protected override void OnFormClosed(FormClosedEventArgs e){
+  if(mallWindow!=null&&!mallWindow.IsDisposed)mallWindow.Dispose();
   foreach(var c in keepAlive)if(c!=null)c.Dispose();
   if(engine!=null){try{if(!engine.HasExited)engine.Kill();}catch(InvalidOperationException){}engine.Dispose();}
   base.OnFormClosed(e);

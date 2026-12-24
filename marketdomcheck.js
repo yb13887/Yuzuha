@@ -49,3 +49,46 @@ assert.strictEqual(shoe.minOrder,1)
 document.body.innerText='单独购买 ¥23.9\n发起拼单 ¥22.8\n已拼100件\n时尚运动休闲鞋子黑白双色'
 assert.deepStrictEqual(readMarket(3,'123',true).offers,[['单独购买','23.9'],['发起拼单','22.8']])
 console.log('PASS split offers and stock')
+
+const statusScript=require('fs').readFileSync('Market.cs','utf8').match(/string value=await b.ExecuteScriptAsync\(@"([\s\S]*?)"\);/)[1]
+function checkState(host,body,markers=[],link='',visible=true,pathname='/'){
+ const node={textContent:link,getBoundingClientRect:()=>({width:visible?60:0,height:20})}
+ return require('vm').runInNewContext(statusScript,{
+  location:{hostname:host,pathname},
+  document:{body:{innerText:body},querySelectorAll:q=>q==='a,button,span'? [node]:markers.some(m=>q.includes(m))?[node]:[]},
+  getComputedStyle:()=>({visibility:'visible'})
+ })
+}
+assert.strictEqual(checkState('sooxie.com','亲，欢迎来搜鞋 退出',[],'退出'),'in')
+assert.strictEqual(checkState('sooxie.com','请登录 免费注册',[],'请登录'),'out')
+assert.strictEqual(checkState('sooxie.com','',[],'退出',false),'unknown')
+assert.strictEqual(checkState('www.1688.com','',['userCardNew']),'in')
+assert.strictEqual(checkState('www.1688.com','',['notLoginCard']),'out')
+assert.strictEqual(checkState('www.1688.com','请完成验证',['userCardNew']),'verify')
+console.log('PASS supplier and 1688 session indicators')
+
+assert.strictEqual(checkState('www.taobao.com','',['site-nav-status-login'],'',false),'in')
+assert.strictEqual(checkState('www.taobao.com','',['member-bd-login']),'in')
+assert.strictEqual(checkState('www.taobao.com','亲，请登录',['site-nav-sign']),'out')
+assert.strictEqual(checkState('www.taobao.com','',['site-nav-user']),'unknown')
+assert.strictEqual(checkState('www.taobao.com','',['site-nav-status-login','site-nav-sign']),'unknown')
+assert.strictEqual(checkState('www.taobao.com','请拖动滑块',['member-bd-login']),'verify')
+assert.strictEqual(checkState('login.taobao.com','',['member-bd-login']),'out')
+console.log('PASS Taobao signed-in, signed-out, loading and verification states')
+
+assert.strictEqual(checkState('www.tmall.com','',['member-bd-login']),'in')
+assert.strictEqual(checkState('detail.tmall.com','',['site-nav-status-login']),'in')
+assert.strictEqual(checkState('www.tmall.com','亲，请登录',['site-nav-sign']),'out')
+assert.strictEqual(checkState('www.tmall.com','',['site-nav-user']),'unknown')
+assert.strictEqual(checkState('www.tmall.com','',['site-nav-sign','member-bd-login']),'unknown')
+console.log('PASS Tmall home and detail markers')
+
+const pddState=(path,text,markers=[],shown=true)=>checkState('mobile.yangkeduo.com',text,markers,'',shown,path)
+assert.strictEqual(pddState('/','个人中心 扫码'),'unknown')
+assert.strictEqual(pddState('/login.html','手机号 验证码 扫码'),'out')
+assert.strictEqual(pddState('/personal.html','我的订单',['.nickname','.avatar']),'in')
+assert.strictEqual(pddState('/personal.html','我的订单',['.nickname','.avatar'],false),'unknown')
+assert.strictEqual(pddState('/personal.html','我的订单',['.nickname','.avatar','.login-ui-form']),'out')
+assert.strictEqual(pddState('/personal.html','请完成验证 我的订单',['.nickname','.avatar']),'verify')
+assert.strictEqual(pddState('/goods.html','我的订单',['.nickname','.avatar']),'unknown')
+console.log('PASS PDD home, login, personal center, loading and verification')

@@ -134,7 +134,7 @@ input::file-selector-button{cursor:pointer;border:0;background:#eaeafa;color:#54
 <div class=row style="justify-content:flex-end"><button class=primary id=bottom>检查并提交到店铺</button></div></main>
 <dialog id=config><div class=row><h2 class=grow>接口设置</h2><button id=close>关闭</button></div>
 <small>密钥使用 Windows 本机加密，留空保留原值。</small>
-<div class=row><h2 class=grow id=markets>平台登录</h2><button id=checkSites>刷新状态</button></div><div class=row style="flex-wrap:wrap"><button id=login0>1688</button><button id=login1>淘宝</button><button id=login2>天猫</button><button id=login3>拼多多</button><button id=supplierLogin>幸福街</button></div><small>点击平台登录。状态根据官网可见提示判断，「可读取」表示最近读取成功，登录状态仍待确认。</small><h2>AI · 图片与文案</h2>
+<div class=row><h2 class=grow id=markets>平台登录</h2><button id=checkSites>刷新状态</button></div><div class=row style="flex-wrap:wrap"><button id=login0>1688</button><button id=login1>淘宝</button><button id=login2>天猫</button><button id=login3>拼多多</button><button id=supplierLogin>幸福街</button></div><small>点击平台查看官网。天猫在程序运行期间复用窗口，若商品页要求扫码请在该页完成。幸福街未登录时点「前往登录」。状态根据官网可见提示判断，「可读取」表示最近读取成功，登录状态仍待确认。</small><h2>AI · 图片与文案</h2>
 <label>服务平台<select id=provider><option>DeepSeek</option><option>OpenAI</option></select></label>
 <small id=aiInfo></small><label>API Key<input type=password autocomplete=off id=oa></label>
 <label id=legacy hidden><input id=useLegacy type=checkbox style="width:auto;display:inline"> 确认旧版密钥属于所选平台</label>
@@ -174,7 +174,7 @@ const pendingViews=new Map()
 let runningBatch=false
 const batchQuantities=new Map()
 function siteState(i,state){
- const labels={in:'已登录',out:'未登录',verify:'需验证',unknown:'待确认',checking:'检查中',read:'可读取'}
+ const labels={mixed:'首页与会话不一致',itemLogin:'商品页需登录',in:'已登录',out:'未登录',verify:'需验证',unknown:'官网未显示状态',timeout:'连接超时',lastIn:'上次已登录 · 待复查',checking:'检查中',read:'可读取'}
  const el=$(i===4?'supplierLogin':'login'+i)
  el.dataset.state=state;el.textContent=([...marketplaces,'幸福街'][i])+' · '+(labels[state]||'待确认')
 }
